@@ -317,15 +317,15 @@
     },
     {
       "rank": 53,
-      "symbol": "277810",
-      "name": "레인보우로보틱스",
-      "market": "KOSDAQ"
-    },
-    {
-      "rank": 54,
       "symbol": "010950",
       "name": "S-Oil",
       "market": "KOSPI"
+    },
+    {
+      "rank": 54,
+      "symbol": "277810",
+      "name": "레인보우로보틱스",
+      "market": "KOSDAQ"
     },
     {
       "rank": 55,
@@ -377,14 +377,14 @@
     },
     {
       "rank": 63,
-      "symbol": "003230",
-      "name": "삼양식품",
+      "symbol": "267250",
+      "name": "HD현대",
       "market": "KOSPI"
     },
     {
       "rank": 64,
-      "symbol": "267250",
-      "name": "HD현대",
+      "symbol": "003230",
+      "name": "삼양식품",
       "market": "KOSPI"
     },
     {
@@ -395,20 +395,20 @@
     },
     {
       "rank": 66,
-      "symbol": "259960",
-      "name": "크래프톤",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 67,
       "symbol": "079550",
       "name": "LIG디펜스앤에어로스페이스",
       "market": "KOSPI"
     },
     {
-      "rank": 68,
+      "rank": 67,
       "symbol": "005940",
       "name": "NH투자증권",
+      "market": "KOSPI"
+    },
+    {
+      "rank": 68,
+      "symbol": "259960",
+      "name": "크래프톤",
       "market": "KOSPI"
     },
     {
@@ -479,14 +479,14 @@
     },
     {
       "rank": 80,
-      "symbol": "000500",
-      "name": "가온전선",
+      "symbol": "011070",
+      "name": "LG이노텍",
       "market": "KOSPI"
     },
     {
       "rank": 81,
-      "symbol": "011070",
-      "name": "LG이노텍",
+      "symbol": "000500",
+      "name": "가온전선",
       "market": "KOSPI"
     },
     {
@@ -587,15 +587,15 @@
     },
     {
       "rank": 98,
-      "symbol": "271560",
-      "name": "오리온",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 99,
       "symbol": "108490",
       "name": "로보티즈",
       "market": "KOSDAQ"
+    },
+    {
+      "rank": 99,
+      "symbol": "271560",
+      "name": "오리온",
+      "market": "KOSPI"
     },
     {
       "rank": 100,
