@@ -83,14 +83,14 @@
     },
     {
       "rank": 14,
-      "symbol": "000270",
-      "name": "기아",
+      "symbol": "006400",
+      "name": "삼성SDI",
       "market": "KOSPI"
     },
     {
       "rank": 15,
-      "symbol": "006400",
-      "name": "삼성SDI",
+      "symbol": "000270",
+      "name": "기아",
       "market": "KOSPI"
     },
     {
@@ -215,14 +215,14 @@
     },
     {
       "rank": 36,
-      "symbol": "018260",
-      "name": "삼성에스디에스",
+      "symbol": "015760",
+      "name": "한국전력",
       "market": "KOSPI"
     },
     {
       "rank": 37,
-      "symbol": "015760",
-      "name": "한국전력",
+      "symbol": "018260",
+      "name": "삼성에스디에스",
       "market": "KOSPI"
     },
     {
@@ -407,14 +407,14 @@
     },
     {
       "rank": 68,
-      "symbol": "005940",
-      "name": "NH투자증권",
+      "symbol": "259960",
+      "name": "크래프톤",
       "market": "KOSPI"
     },
     {
       "rank": 69,
-      "symbol": "259960",
-      "name": "크래프톤",
+      "symbol": "005940",
+      "name": "NH투자증권",
       "market": "KOSPI"
     },
     {
@@ -467,14 +467,14 @@
     },
     {
       "rank": 78,
-      "symbol": "011070",
-      "name": "LG이노텍",
+      "symbol": "064350",
+      "name": "현대로템",
       "market": "KOSPI"
     },
     {
       "rank": 79,
-      "symbol": "064350",
-      "name": "현대로템",
+      "symbol": "011070",
+      "name": "LG이노텍",
       "market": "KOSPI"
     },
     {
@@ -521,14 +521,14 @@
     },
     {
       "rank": 87,
-      "symbol": "128940",
-      "name": "한미약품",
+      "symbol": "039490",
+      "name": "키움증권",
       "market": "KOSPI"
     },
     {
       "rank": 88,
-      "symbol": "039490",
-      "name": "키움증권",
+      "symbol": "128940",
+      "name": "한미약품",
       "market": "KOSPI"
     },
     {
@@ -563,15 +563,15 @@
     },
     {
       "rank": 94,
-      "symbol": "047040",
-      "name": "대우건설",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 95,
       "symbol": "222800",
       "name": "심텍",
       "market": "KOSDAQ"
+    },
+    {
+      "rank": 95,
+      "symbol": "047040",
+      "name": "대우건설",
+      "market": "KOSPI"
     },
     {
       "rank": 96,
