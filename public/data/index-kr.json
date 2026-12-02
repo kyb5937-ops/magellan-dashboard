@@ -1,6 +1,6 @@
 {
   "date": "20261202",
-  "updatedAt": "2026-12-02T07:06:38Z",
+  "updatedAt": "2026-12-02T07:21:57Z",
   "kospi": {
     "value": 5348.86,
     "change_pct": 1.22,
@@ -26,8 +26,8 @@
     "tradeDate": "20261202"
   },
   "usdkrw": {
-    "value": 1326.38,
-    "change": -16.59,
+    "value": 1324.71,
+    "change": -18.26,
     "prevClose": 1342.97
   },
   "tradingValue": {
