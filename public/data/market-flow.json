@@ -3,116 +3,116 @@
   "unit": "억원",
   "kospi": {
     "은행": {
-      "sell": 4.8,
-      "buy": 53.4,
-      "net": 48.6
+      "sell": 4.9,
+      "buy": 53.6,
+      "net": 48.7
     },
     "금융투자": {
-      "sell": 11997.9,
-      "buy": 3285.8,
-      "net": -8712.3
+      "sell": 12061.5,
+      "buy": 3321.0,
+      "net": -8741.7
     },
     "보험": {
-      "sell": 318.0,
-      "buy": 348.7,
-      "net": 30.6
+      "sell": 324.4,
+      "buy": 355.7,
+      "net": 31.2
     },
     "투신": {
-      "sell": 1965.3,
-      "buy": 1879.7,
-      "net": -85.6
+      "sell": 2000.9,
+      "buy": 1915.4,
+      "net": -86.4
     },
     "사모": {
-      "sell": 1769.0,
-      "buy": 1847.5,
-      "net": 78.5
+      "sell": 1793.1,
+      "buy": 1866.8,
+      "net": 73.3
     },
     "기타금융": {
-      "sell": 42.1,
-      "buy": 86.8,
-      "net": 44.7
+      "sell": 43.3,
+      "buy": 88.7,
+      "net": 45.4
     },
     "연기금": {
-      "sell": 24720.9,
-      "buy": 24162.0,
-      "net": -558.9
+      "sell": 24917.2,
+      "buy": 24470.1,
+      "net": -446.4
     },
     "기관합계": {
-      "sell": 40818.1,
-      "buy": 31663.7,
-      "net": -9154.6
+      "sell": 41145.3,
+      "buy": 32071.4,
+      "net": -9075.9
     },
     "외국인": {
-      "sell": 39521.2,
-      "buy": 48269.9,
-      "net": 8748.7
+      "sell": 39853.0,
+      "buy": 48600.0,
+      "net": 8742.5
     },
     "개인": {
-      "sell": 44231.5,
-      "buy": 38949.8,
-      "net": -5283.1
+      "sell": 44544.5,
+      "buy": 39120.6,
+      "net": -5431.4
     },
     "기타법인": {
-      "sell": 1100.1,
-      "buy": 6808.0,
-      "net": 5707.8
+      "sell": 1105.1,
+      "buy": 6889.3,
+      "net": 5784.2
     }
   },
   "kosdaq": {
     "은행": {
-      "sell": 22.0,
+      "sell": 22.8,
       "buy": 1.3,
-      "net": -20.7
+      "net": -21.5
     },
     "금융투자": {
-      "sell": 2416.1,
-      "buy": 1286.2,
-      "net": -1130.0
+      "sell": 2439.3,
+      "buy": 1295.9,
+      "net": -1143.5
     },
     "보험": {
-      "sell": 49.1,
-      "buy": 63.4,
+      "sell": 49.9,
+      "buy": 64.3,
       "net": 14.3
     },
     "투신": {
-      "sell": 513.5,
-      "buy": 515.2,
+      "sell": 522.2,
+      "buy": 524.0,
       "net": 1.7
     },
     "사모": {
-      "sell": 613.3,
-      "buy": 666.6,
-      "net": 53.1
+      "sell": 624.6,
+      "buy": 675.9,
+      "net": 51.1
     },
     "기타금융": {
       "sell": 6.4,
-      "buy": 4.2,
-      "net": -2.2
+      "buy": 4.3,
+      "net": -2.1
     },
     "연기금": {
-      "sell": 902.5,
-      "buy": 988.9,
-      "net": 86.5
+      "sell": 918.0,
+      "buy": 1004.4,
+      "net": 86.4
     },
     "기관합계": {
-      "sell": 4523.0,
-      "buy": 3525.8,
-      "net": -997.2
+      "sell": 4583.2,
+      "buy": 3570.1,
+      "net": -1013.6
     },
     "외국인": {
-      "sell": 11294.8,
-      "buy": 12424.5,
-      "net": 1129.3
+      "sell": 11394.9,
+      "buy": 12504.2,
+      "net": 1109.1
     },
     "개인": {
-      "sell": 30665.0,
-      "buy": 30628.2,
-      "net": -37.5
+      "sell": 30855.8,
+      "buy": 30851.9,
+      "net": -5.6
     },
     "기타법인": {
-      "sell": 398.7,
-      "buy": 310.0,
-      "net": -88.7
+      "sell": 401.7,
+      "buy": 313.4,
+      "net": -88.3
     }
   },
   "top": {
@@ -150,87 +150,87 @@
       {
         "code": "1014",
         "name": "의료·정밀기기",
-        "change_pct": 6.14
+        "change_pct": 6.12
       },
       {
         "code": "1013",
         "name": "전기전자",
-        "change_pct": 2.03
-      },
-      {
-        "code": "1012",
-        "name": "기계·장비",
-        "change_pct": 1.37
+        "change_pct": 2.13
       },
       {
         "code": "1016",
         "name": "유통",
-        "change_pct": 1.36
+        "change_pct": 1.41
+      },
+      {
+        "code": "1012",
+        "name": "기계·장비",
+        "change_pct": 1.33
       },
       {
         "code": "1021",
         "name": "금융",
-        "change_pct": 0.92
-      },
-      {
-        "code": "1020",
-        "name": "통신",
-        "change_pct": 0.78
+        "change_pct": 0.9
       },
       {
         "code": "1025",
         "name": "보험",
-        "change_pct": 0.77
+        "change_pct": 0.86
+      },
+      {
+        "code": "1020",
+        "name": "통신",
+        "change_pct": 0.7
       },
       {
         "code": "1018",
         "name": "건설",
-        "change_pct": 0.58
+        "change_pct": 0.63
       },
       {
         "code": "1019",
         "name": "운송·창고",
-        "change_pct": 0.27
+        "change_pct": 0.17
       },
       {
         "code": "1046",
         "name": "IT 서비스",
-        "change_pct": 0.02
+        "change_pct": 0.06
       },
       {
         "code": "1010",
         "name": "비금속",
-        "change_pct": -0.34
-      },
-      {
-        "code": "1009",
-        "name": "제약",
-        "change_pct": -0.45
+        "change_pct": -0.3
       },
       {
         "code": "1011",
         "name": "금속",
-        "change_pct": -0.46
+        "change_pct": -0.3
+      },
+      {
+        "code": "1009",
+        "name": "제약",
+        "change_pct": -0.39
       },
       {
         "code": "1026",
         "name": "일반서비스",
-        "change_pct": -0.47
+        "change_pct": -0.49
       },
       {
         "code": "1007",
         "name": "종이·목재",
-        "change_pct": -0.51
+        "change_pct": -0.54
       },
       {
         "code": "1008",
         "name": "화학",
-        "change_pct": -0.72
+        "change_pct": -0.71
       },
       {
         "code": "1015",
         "name": "운송장비·부품",
-        "change_pct": -0.81
+        "change_pct": -0.85
       },
       {
         "code": "1006",
@@ -240,27 +240,27 @@
       {
         "code": "1047",
         "name": "오락·문화",
-        "change_pct": -1.29
-      },
-      {
-        "code": "1024",
-        "name": "증권",
-        "change_pct": -1.57
+        "change_pct": -1.28
       },
       {
         "code": "1005",
         "name": "음식료·담배",
-        "change_pct": -1.6
+        "change_pct": -1.54
+      },
+      {
+        "code": "1024",
+        "name": "증권",
+        "change_pct": -1.58
       },
       {
         "code": "1045",
         "name": "부동산",
-        "change_pct": -1.79
+        "change_pct": -1.86
       },
       {
         "code": "1017",
         "name": "전기·가스",
-        "change_pct": -2.33
+        "change_pct": -2.34
       }
     ],
     "kosdaq": [
@@ -272,102 +272,102 @@
       {
         "code": "2068",
         "name": "금속",
-        "change_pct": 1.81
-      },
-      {
-        "code": "2070",
-        "name": "기계·장비",
-        "change_pct": 1.57
+        "change_pct": 1.88
       },
       {
         "code": "2037",
         "name": "오락·문화",
-        "change_pct": 1.51
+        "change_pct": 1.6
       },
       {
-        "code": "2072",
-        "name": "전기전자",
-        "change_pct": 0.82
-      },
-      {
-        "code": "2027",
-        "name": "유통",
-        "change_pct": 0.76
-      },
-      {
-        "code": "2075",
-        "name": "운송장비·부품",
-        "change_pct": 0.65
-      },
-      {
-        "code": "2114",
-        "name": "통신",
-        "change_pct": 0.41
+        "code": "2070",
+        "name": "기계·장비",
+        "change_pct": 1.55
       },
       {
         "code": "2026",
         "name": "건설",
-        "change_pct": 0.28
+        "change_pct": 1.08
+      },
+      {
+        "code": "2072",
+        "name": "전기전자",
+        "change_pct": 0.93
+      },
+      {
+        "code": "2027",
+        "name": "유통",
+        "change_pct": 0.88
+      },
+      {
+        "code": "2075",
+        "name": "운송장비·부품",
+        "change_pct": 0.87
+      },
+      {
+        "code": "2114",
+        "name": "통신",
+        "change_pct": 0.37
       },
       {
         "code": "2074",
         "name": "의료·정밀기기",
-        "change_pct": 0.26
+        "change_pct": 0.33
       },
       {
         "code": "2031",
         "name": "금융",
-        "change_pct": 0.09
+        "change_pct": 0.19
       },
       {
         "code": "2012",
         "name": "일반서비스",
-        "change_pct": 0.08
-      },
-      {
-        "code": "2077",
-        "name": "기타제조",
-        "change_pct": -0.11
+        "change_pct": 0.14
       },
       {
         "code": "2056",
         "name": "음식료·담배",
-        "change_pct": -0.14
+        "change_pct": -0.12
       },
       {
         "code": "2063",
         "name": "출판·매체복제",
-        "change_pct": -0.21
+        "change_pct": -0.16
+      },
+      {
+        "code": "2077",
+        "name": "기타제조",
+        "change_pct": -0.16
       },
       {
         "code": "2066",
         "name": "제약",
-        "change_pct": -0.3
+        "change_pct": -0.25
       },
       {
         "code": "2065",
         "name": "화학",
-        "change_pct": -0.37
+        "change_pct": -0.36
       },
       {
         "code": "2118",
         "name": "IT 서비스",
-        "change_pct": -0.73
+        "change_pct": -0.85
       },
       {
         "code": "2058",
         "name": "섬유·의류",
-        "change_pct": -0.88
-      },
-      {
-        "code": "2029",
-        "name": "운송·창고",
-        "change_pct": -1.27
+        "change_pct": -0.96
       },
       {
         "code": "2062",
         "name": "종이·목재",
-        "change_pct": -1.44
+        "change_pct": -1.4
+      },
+      {
+        "code": "2029",
+        "name": "운송·창고",
+        "change_pct": -1.42
       }
     ]
   }
