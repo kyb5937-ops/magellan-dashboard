@@ -1,6 +1,6 @@
 {
   "date": "20261203",
-  "updatedAt": "2026-12-03T07:22:18Z",
+  "updatedAt": "2026-12-03T08:55:26Z",
   "kospi": {
     "value": 5518.27,
     "change_pct": 3.17,
@@ -16,18 +16,18 @@
     "tradeDate": "2026-12-03"
   },
   "kr3y": {
-    "value": 3.771,
-    "change_bp": 3.2,
+    "value": 3.766,
+    "change_bp": 2.7,
     "tradeDate": "20261203"
   },
   "kr10y": {
-    "value": 3.961,
-    "change_bp": 3.1,
+    "value": 3.956,
+    "change_bp": 2.6,
     "tradeDate": "20261203"
   },
   "usdkrw": {
-    "value": 1321.68,
-    "change": -21.85,
+    "value": 1321.49,
+    "change": -22.04,
     "prevClose": 1343.53
   },
   "tradingValue": {
