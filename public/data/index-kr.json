@@ -1,62 +1,62 @@
 {
-  "date": "20261203",
-  "updatedAt": "2026-12-03T10:13:07Z",
+  "date": "20261204",
+  "updatedAt": "2026-12-04T07:06:58Z",
   "kospi": {
-    "value": 5518.27,
-    "change_pct": 3.17,
-    "change_pt": 169.41,
-    "prevClose": 5348.86,
-    "tradeDate": "2026-12-03"
+    "value": 5241.55,
+    "change_pct": -5.01,
+    "change_pt": -276.72,
+    "prevClose": 5518.27,
+    "tradeDate": "2026-12-04"
   },
   "kosdaq": {
-    "value": 756.13,
-    "change_pct": 3.27,
-    "change_pt": 23.93,
-    "prevClose": 732.2,
-    "tradeDate": "2026-12-03"
+    "value": 711.39,
+    "change_pct": -5.92,
+    "change_pt": -44.74,
+    "prevClose": 756.13,
+    "tradeDate": "2026-12-04"
   },
   "kr3y": {
-    "value": 3.766,
-    "change_bp": 2.7,
-    "tradeDate": "20261203"
+    "value": 3.797,
+    "change_bp": 3.1,
+    "tradeDate": "20261204"
   },
   "kr10y": {
-    "value": 3.956,
-    "change_bp": 2.6,
-    "tradeDate": "20261203"
+    "value": 3.979,
+    "change_bp": 2.3,
+    "tradeDate": "20261204"
   },
   "usdkrw": {
-    "value": 1320.9,
-    "change": -22.63,
-    "prevClose": 1343.53
+    "value": 1322.58,
+    "change": -8.89,
+    "prevClose": 1331.47
   },
   "tradingValue": {
-    "tradeDate": "20261203",
+    "tradeDate": "20261204",
     "kospi": {
-      "value": 17.9,
-      "raw": 17896999853748,
-      "change_pct": -3.1,
-      "prevRaw": 18468550747818
+      "value": 25.09,
+      "raw": 25087970650388,
+      "change_pct": 30.3,
+      "prevRaw": 19261332727586
     },
     "kosdaq": {
-      "value": 6.71,
-      "raw": 6713122019550,
-      "change_pct": 0.9,
-      "prevRaw": 6655376014251
+      "value": 8.85,
+      "raw": 8850042541892,
+      "change_pct": 20.7,
+      "prevRaw": 7334247807220
     }
   },
   "breadth": {
-    "tradeDate": "20261203",
+    "tradeDate": "20261204",
     "kospi": {
-      "up": 732,
-      "down": 147,
-      "flat": 56,
+      "up": 127,
+      "down": 759,
+      "flat": 49,
       "total": 935
     },
     "kosdaq": {
-      "up": 1407,
-      "down": 275,
-      "flat": 155,
+      "up": 288,
+      "down": 1404,
+      "flat": 145,
       "total": 1837
     }
   }
