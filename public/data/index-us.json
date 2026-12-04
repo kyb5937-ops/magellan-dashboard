@@ -1,6 +1,6 @@
 {
   "date": "2026-12-03",
-  "updatedAt": "2026-12-03T21:40:39Z",
+  "updatedAt": "2026-12-04T10:29:39Z",
   "sp500": {
     "value": 7405.98,
     "change_pct": 0.06,
@@ -31,6 +31,16 @@
     "change_pt": 375.49,
     "prevClose": 9626.8,
     "source": "eodhd",
+    "tradeDate": "2026-12-03"
+  },
+  "us2y": {
+    "value": 4.86,
+    "change_bp": 0.0,
+    "tradeDate": "2026-12-03"
+  },
+  "us10y": {
+    "value": 5.08,
+    "change_bp": 1.0,
     "tradeDate": "2026-12-03"
   }
 }
