@@ -1,6 +1,6 @@
 {
   "date": "2026-12-07",
-  "updatedAt": "2026-12-07T21:40:30Z",
+  "updatedAt": "2026-12-08T06:47:22Z",
   "sp500": {
     "value": 7222.54,
     "change_pct": -1.02,
@@ -34,13 +34,13 @@
     "tradeDate": "2026-12-07"
   },
   "us2y": {
-    "value": 4.86,
+    "value": 4.79,
     "change_bp": 0.0,
-    "tradeDate": "2026-12-03"
+    "tradeDate": "2026-12-07"
   },
   "us10y": {
-    "value": 5.08,
-    "change_bp": 1.0,
-    "tradeDate": "2026-12-03"
+    "value": 5.01,
+    "change_bp": 0.0,
+    "tradeDate": "2026-12-07"
   }
 }
