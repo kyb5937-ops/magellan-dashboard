@@ -1,7 +1,7 @@
 {
-  "weekStart": "2026-12-05",
-  "weekEnd": "2026-12-21",
-  "lastUpdated": "2026-12-07",
+  "weekStart": "2026-12-06",
+  "weekEnd": "2026-12-22",
+  "lastUpdated": "2026-12-08",
   "events": [
     {
       "date": "2026-12-10",
@@ -108,7 +108,7 @@
       "name": "마이크론",
       "marketCapRank": 83,
       "quarter": "26Q3",
-      "epsForecast": "$38.19",
+      "epsForecast": "$38.26",
       "epsActual": null,
       "epsPreviousYoY": "$4.78",
       "revenueForecast": "$61.92B",
