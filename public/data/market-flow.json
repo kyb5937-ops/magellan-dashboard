@@ -1,118 +1,118 @@
 {
-  "date": "20261208",
+  "date": "20261209",
   "unit": "억원",
   "kospi": {
     "은행": {
-      "sell": 12.9,
-      "buy": 53.9,
-      "net": 41.0
+      "sell": 6.9,
+      "buy": 33.3,
+      "net": 26.4
     },
     "금융투자": {
-      "sell": 8320.6,
-      "buy": 7598.2,
-      "net": -722.4
+      "sell": 10976.3,
+      "buy": 7175.0,
+      "net": -3801.3
     },
     "보험": {
-      "sell": 700.9,
-      "buy": 1177.3,
-      "net": 476.3
+      "sell": 714.7,
+      "buy": 888.1,
+      "net": 173.4
     },
     "투신": {
-      "sell": 2574.0,
-      "buy": 4225.5,
-      "net": 1651.5
+      "sell": 3666.0,
+      "buy": 4442.7,
+      "net": 776.8
     },
     "사모": {
-      "sell": 2694.4,
-      "buy": 2901.7,
-      "net": 207.3
+      "sell": 2643.0,
+      "buy": 2122.3,
+      "net": -520.7
     },
     "기타금융": {
-      "sell": 62.9,
-      "buy": 187.2,
-      "net": 124.3
+      "sell": 42.7,
+      "buy": 178.4,
+      "net": 135.7
     },
     "연기금": {
-      "sell": 27998.6,
-      "buy": 29298.6,
-      "net": 1300.0
+      "sell": 21623.7,
+      "buy": 21120.3,
+      "net": -503.4
     },
     "기관합계": {
-      "sell": 42364.3,
-      "buy": 45442.5,
-      "net": 3078.1
+      "sell": 39673.4,
+      "buy": 35960.2,
+      "net": -3713.2
     },
     "외국인": {
-      "sell": 60296.6,
-      "buy": 50285.5,
-      "net": -10011.1
+      "sell": 51693.5,
+      "buy": 42446.2,
+      "net": -9247.4
     },
     "개인": {
-      "sell": 38660.8,
-      "buy": 36429.5,
-      "net": -2231.5
+      "sell": 28710.4,
+      "buy": 32159.6,
+      "net": 3449.1
     },
     "기타법인": {
-      "sell": 866.9,
-      "buy": 10017.1,
-      "net": 9150.2
+      "sell": 629.4,
+      "buy": 10119.3,
+      "net": 9489.9
     }
   },
   "kosdaq": {
     "은행": {
-      "sell": 6.7,
-      "buy": 4.1,
-      "net": -2.6
+      "sell": 5.2,
+      "buy": 2.5,
+      "net": -2.7
     },
     "금융투자": {
-      "sell": 1682.0,
-      "buy": 2447.8,
-      "net": 765.9
+      "sell": 1445.3,
+      "buy": 2172.6,
+      "net": 727.4
     },
     "보험": {
-      "sell": 113.7,
-      "buy": 57.8,
-      "net": -55.9
+      "sell": 122.6,
+      "buy": 63.7,
+      "net": -58.9
     },
     "투신": {
-      "sell": 992.8,
-      "buy": 1018.4,
-      "net": 25.6
+      "sell": 956.0,
+      "buy": 801.7,
+      "net": -154.3
     },
     "사모": {
-      "sell": 908.8,
-      "buy": 1068.8,
-      "net": 160.0
+      "sell": 711.7,
+      "buy": 932.9,
+      "net": 221.3
     },
     "기타금융": {
-      "sell": 31.7,
-      "buy": 6.5,
-      "net": -25.3
+      "sell": 27.3,
+      "buy": 4.9,
+      "net": -22.4
     },
     "연기금": {
-      "sell": 1233.9,
-      "buy": 1230.1,
-      "net": -3.8
+      "sell": 1102.2,
+      "buy": 1174.5,
+      "net": 72.3
     },
     "기관합계": {
-      "sell": 4969.6,
-      "buy": 5833.5,
-      "net": 863.9
+      "sell": 4370.3,
+      "buy": 5152.9,
+      "net": 782.7
     },
     "외국인": {
-      "sell": 15750.1,
-      "buy": 14935.9,
-      "net": -814.2
+      "sell": 15755.2,
+      "buy": 14494.5,
+      "net": -1261.1
     },
     "개인": {
-      "sell": 41868.8,
-      "buy": 41736.0,
-      "net": -133.8
+      "sell": 42454.0,
+      "buy": 43100.8,
+      "net": 646.3
     },
     "기타법인": {
-      "sell": 498.1,
-      "buy": 573.1,
-      "net": 75.0
+      "sell": 778.1,
+      "buy": 612.2,
+      "net": -165.9
     }
   },
   "top": {
@@ -120,252 +120,252 @@
       "외국인": {
         "buy": [
           {
-            "code": "192820",
-            "name": "코스맥스",
-            "change_pct": -3.33,
-            "amount": 157.8
-          },
-          {
-            "code": "207940",
-            "name": "삼성바이오로직스",
-            "change_pct": 1.94,
-            "amount": 132.0
-          },
-          {
-            "code": "278470",
-            "name": "에이피알",
-            "change_pct": -3.95,
-            "amount": 130.3
-          },
-          {
-            "code": "035420",
-            "name": "NAVER",
-            "change_pct": 0.62,
-            "amount": 121.1
-          },
-          {
-            "code": "042700",
-            "name": "한미반도체",
-            "change_pct": 2.15,
-            "amount": 112.1
-          },
-          {
-            "code": "316140",
-            "name": "우리금융지주",
-            "change_pct": 4.23,
-            "amount": 108.8
-          },
-          {
-            "code": "003670",
-            "name": "포스코퓨처엠",
-            "change_pct": 8.99,
-            "amount": 104.5
-          },
-          {
-            "code": "105560",
-            "name": "KB금융",
-            "change_pct": 3.62,
-            "amount": 103.5
+            "code": "402340",
+            "name": "SK스퀘어",
+            "change_pct": -4.29,
+            "amount": 248.8
           },
           {
             "code": "010120",
             "name": "LS ELECTRIC",
-            "change_pct": 0.78,
-            "amount": 99.0
+            "change_pct": -0.26,
+            "amount": 239.8
           },
           {
-            "code": "010950",
-            "name": "S-Oil",
-            "change_pct": 0.0,
-            "amount": 93.3
+            "code": "068270",
+            "name": "셀트리온",
+            "change_pct": 1.14,
+            "amount": 189.0
+          },
+          {
+            "code": "011200",
+            "name": "HMM",
+            "change_pct": 3.33,
+            "amount": 177.4
+          },
+          {
+            "code": "009150",
+            "name": "삼성전기",
+            "change_pct": -2.17,
+            "amount": 160.4
+          },
+          {
+            "code": "207940",
+            "name": "삼성바이오로직스",
+            "change_pct": 4.84,
+            "amount": 159.4
+          },
+          {
+            "code": "042700",
+            "name": "한미반도체",
+            "change_pct": 0.29,
+            "amount": 153.7
+          },
+          {
+            "code": "128940",
+            "name": "한미약품",
+            "change_pct": 3.13,
+            "amount": 125.1
+          },
+          {
+            "code": "003230",
+            "name": "삼양식품",
+            "change_pct": 1.89,
+            "amount": 98.0
+          },
+          {
+            "code": "028050",
+            "name": "삼성E&A",
+            "change_pct": -1.6,
+            "amount": 96.1
           }
         ],
         "sell": [
           {
             "code": "000660",
             "name": "SK하이닉스",
-            "change_pct": 2.67,
-            "amount": -4968.5
+            "change_pct": -3.23,
+            "amount": -6311.2
           },
           {
             "code": "005930",
             "name": "삼성전자",
-            "change_pct": 0.86,
-            "amount": -1897.2
+            "change_pct": -2.46,
+            "amount": -1281.0
           },
           {
-            "code": "009150",
-            "name": "삼성전기",
-            "change_pct": 0.94,
-            "amount": -589.3
+            "code": "005935",
+            "name": "삼성전자우",
+            "change_pct": -1.88,
+            "amount": -380.6
           },
           {
-            "code": "034730",
-            "name": "SK",
-            "change_pct": 2.41,
-            "amount": -579.0
-          },
-          {
-            "code": "028260",
-            "name": "삼성물산",
-            "change_pct": 6.42,
-            "amount": -533.0
+            "code": "267260",
+            "name": "HD현대일렉트릭",
+            "change_pct": -6.62,
+            "amount": -260.8
           },
           {
             "code": "267250",
             "name": "HD현대",
-            "change_pct": 8.3,
-            "amount": -395.1
+            "change_pct": 3.03,
+            "amount": -258.5
           },
           {
-            "code": "003550",
-            "name": "LG",
-            "change_pct": 4.65,
-            "amount": -257.7
+            "code": "006400",
+            "name": "삼성SDI",
+            "change_pct": -2.42,
+            "amount": -253.5
           },
           {
-            "code": "402340",
-            "name": "SK스퀘어",
-            "change_pct": 0.39,
-            "amount": -244.4
+            "code": "028260",
+            "name": "삼성물산",
+            "change_pct": -3.04,
+            "amount": -175.5
           },
           {
-            "code": "078930",
-            "name": "GS",
-            "change_pct": 2.7,
-            "amount": -226.2
+            "code": "032830",
+            "name": "삼성생명",
+            "change_pct": 0.72,
+            "amount": -159.2
           },
           {
-            "code": "006260",
-            "name": "LS",
-            "change_pct": 5.32,
-            "amount": -170.1
+            "code": "000270",
+            "name": "기아",
+            "change_pct": -2.49,
+            "amount": -128.1
+          },
+          {
+            "code": "005490",
+            "name": "POSCO홀딩스",
+            "change_pct": -0.86,
+            "amount": -127.1
           }
         ]
       },
       "기관": {
         "buy": [
           {
-            "code": "006400",
-            "name": "삼성SDI",
-            "change_pct": 7.13,
-            "amount": 479.7
-          },
-          {
-            "code": "034730",
-            "name": "SK",
-            "change_pct": 2.41,
-            "amount": 448.1
+            "code": "012330",
+            "name": "현대모비스",
+            "change_pct": 9.13,
+            "amount": 353.7
           },
           {
             "code": "018260",
             "name": "삼성에스디에스",
-            "change_pct": 5.15,
-            "amount": 443.0
-          },
-          {
-            "code": "005490",
-            "name": "POSCO홀딩스",
-            "change_pct": 8.05,
-            "amount": 438.2
-          },
-          {
-            "code": "267250",
-            "name": "HD현대",
-            "change_pct": 8.3,
-            "amount": 390.5
-          },
-          {
-            "code": "051910",
-            "name": "LG화학",
-            "change_pct": 8.89,
-            "amount": 286.9
-          },
-          {
-            "code": "003550",
-            "name": "LG",
-            "change_pct": 4.65,
-            "amount": 277.3
-          },
-          {
-            "code": "078930",
-            "name": "GS",
-            "change_pct": 2.7,
-            "amount": 262.4
+            "change_pct": 0.91,
+            "amount": 285.8
           },
           {
             "code": "373220",
             "name": "LG에너지솔루션",
-            "change_pct": 7.95,
-            "amount": 256.2
+            "change_pct": 1.99,
+            "amount": 278.6
           },
           {
-            "code": "028260",
-            "name": "삼성물산",
-            "change_pct": 6.42,
-            "amount": 236.5
+            "code": "064400",
+            "name": "LG씨엔에스",
+            "change_pct": 2.45,
+            "amount": 277.5
+          },
+          {
+            "code": "051910",
+            "name": "LG화학",
+            "change_pct": 4.24,
+            "amount": 231.9
+          },
+          {
+            "code": "267250",
+            "name": "HD현대",
+            "change_pct": 3.03,
+            "amount": 215.7
+          },
+          {
+            "code": "207940",
+            "name": "삼성바이오로직스",
+            "change_pct": 4.84,
+            "amount": 198.1
+          },
+          {
+            "code": "353200",
+            "name": "대덕전자",
+            "change_pct": 2.1,
+            "amount": 174.3
+          },
+          {
+            "code": "034730",
+            "name": "SK",
+            "change_pct": -0.67,
+            "amount": 164.9
+          },
+          {
+            "code": "032830",
+            "name": "삼성생명",
+            "change_pct": 0.72,
+            "amount": 150.8
           }
         ],
         "sell": [
           {
+            "code": "005930",
+            "name": "삼성전자",
+            "change_pct": -2.46,
+            "amount": -3192.1
+          },
+          {
             "code": "000660",
             "name": "SK하이닉스",
-            "change_pct": 2.67,
-            "amount": -919.9
+            "change_pct": -3.23,
+            "amount": -2932.8
           },
           {
-            "code": "128940",
-            "name": "한미약품",
-            "change_pct": -6.86,
-            "amount": -247.4
-          },
-          {
-            "code": "005935",
-            "name": "삼성전자우",
-            "change_pct": 0.84,
-            "amount": -243.2
-          },
-          {
-            "code": "010120",
-            "name": "LS ELECTRIC",
-            "change_pct": 0.78,
-            "amount": -227.8
+            "code": "402340",
+            "name": "SK스퀘어",
+            "change_pct": -4.29,
+            "amount": -578.9
           },
           {
             "code": "009150",
             "name": "삼성전기",
-            "change_pct": 0.94,
-            "amount": -216.1
+            "change_pct": -2.17,
+            "amount": -402.3
           },
           {
-            "code": "278470",
-            "name": "에이피알",
-            "change_pct": -3.95,
-            "amount": -188.2
+            "code": "028050",
+            "name": "삼성E&A",
+            "change_pct": -1.6,
+            "amount": -180.9
           },
           {
-            "code": "012330",
-            "name": "현대모비스",
-            "change_pct": 0.44,
-            "amount": -183.6
+            "code": "010120",
+            "name": "LS ELECTRIC",
+            "change_pct": -0.26,
+            "amount": -127.1
           },
           {
-            "code": "003230",
-            "name": "삼양식품",
-            "change_pct": -3.26,
-            "amount": -173.5
+            "code": "005935",
+            "name": "삼성전자우",
+            "change_pct": -1.88,
+            "amount": -110.1
           },
           {
-            "code": "298040",
-            "name": "효성중공업",
-            "change_pct": 0.55,
-            "amount": -163.0
+            "code": "105560",
+            "name": "KB금융",
+            "change_pct": -0.39,
+            "amount": -105.0
           },
           {
-            "code": "192820",
-            "name": "코스맥스",
-            "change_pct": -3.33,
-            "amount": -139.2
+            "code": "000150",
+            "name": "두산",
+            "change_pct": -3.1,
+            "amount": -97.2
+          },
+          {
+            "code": "012450",
+            "name": "한화에어로스페이스",
+            "change_pct": 0.0,
+            "amount": -93.6
           }
         ]
       },
@@ -374,124 +374,124 @@
           {
             "code": "005930",
             "name": "삼성전자",
-            "change_pct": 0.86,
-            "amount": 1881.7
+            "change_pct": -2.46,
+            "amount": 4208.8
           },
           {
-            "code": "009150",
-            "name": "삼성전기",
-            "change_pct": 0.94,
-            "amount": 798.2
+            "code": "000660",
+            "name": "SK하이닉스",
+            "change_pct": -3.23,
+            "amount": 552.3
           },
           {
             "code": "005935",
             "name": "삼성전자우",
-            "change_pct": 0.84,
-            "amount": 373.1
+            "change_pct": -1.88,
+            "amount": 472.8
           },
           {
             "code": "402340",
             "name": "SK스퀘어",
-            "change_pct": 0.39,
-            "amount": 309.7
-          },
-          {
-            "code": "028260",
-            "name": "삼성물산",
-            "change_pct": 6.42,
-            "amount": 245.5
-          },
-          {
-            "code": "267260",
-            "name": "HD현대일렉트릭",
-            "change_pct": -2.16,
-            "amount": 219.2
-          },
-          {
-            "code": "003230",
-            "name": "삼양식품",
-            "change_pct": -3.26,
-            "amount": 207.2
-          },
-          {
-            "code": "034020",
-            "name": "두산에너빌리티",
-            "change_pct": 0.71,
-            "amount": 204.3
-          },
-          {
-            "code": "128940",
-            "name": "한미약품",
-            "change_pct": -6.86,
-            "amount": 189.8
-          },
-          {
-            "code": "298040",
-            "name": "효성중공업",
-            "change_pct": 0.55,
-            "amount": 151.3
-          }
-        ],
-        "sell": [
-          {
-            "code": "000660",
-            "name": "SK하이닉스",
-            "change_pct": 2.67,
-            "amount": -2731.4
+            "change_pct": -4.29,
+            "amount": 314.4
           },
           {
             "code": "006400",
             "name": "삼성SDI",
-            "change_pct": 7.13,
-            "amount": -489.6
+            "change_pct": -2.42,
+            "amount": 264.3
           },
           {
-            "code": "005490",
-            "name": "POSCO홀딩스",
-            "change_pct": 8.05,
-            "amount": -488.7
+            "code": "267260",
+            "name": "HD현대일렉트릭",
+            "change_pct": -6.62,
+            "amount": 224.5
+          },
+          {
+            "code": "009150",
+            "name": "삼성전기",
+            "change_pct": -2.17,
+            "amount": 220.5
+          },
+          {
+            "code": "000270",
+            "name": "기아",
+            "change_pct": -2.49,
+            "amount": 130.8
+          },
+          {
+            "code": "278470",
+            "name": "에이피알",
+            "change_pct": -1.03,
+            "amount": 102.1
+          },
+          {
+            "code": "066570",
+            "name": "LG전자",
+            "change_pct": -2.04,
+            "amount": 87.2
+          }
+        ],
+        "sell": [
+          {
+            "code": "207940",
+            "name": "삼성바이오로직스",
+            "change_pct": 4.84,
+            "amount": -351.3
+          },
+          {
+            "code": "012330",
+            "name": "현대모비스",
+            "change_pct": 9.13,
+            "amount": -283.2
+          },
+          {
+            "code": "064400",
+            "name": "LG씨엔에스",
+            "change_pct": 2.45,
+            "amount": -251.3
           },
           {
             "code": "018260",
             "name": "삼성에스디에스",
-            "change_pct": 5.15,
-            "amount": -428.3
+            "change_pct": 0.91,
+            "amount": -235.2
           },
           {
-            "code": "316140",
-            "name": "우리금융지주",
-            "change_pct": 4.23,
-            "amount": -218.3
+            "code": "011200",
+            "name": "HMM",
+            "change_pct": 3.33,
+            "amount": -219.1
           },
           {
-            "code": "003670",
-            "name": "포스코퓨처엠",
-            "change_pct": 8.99,
-            "amount": -215.8
+            "code": "068270",
+            "name": "셀트리온",
+            "change_pct": 1.14,
+            "amount": -209.6
           },
           {
-            "code": "004020",
-            "name": "현대제철",
-            "change_pct": 12.79,
-            "amount": -208.2
+            "code": "086280",
+            "name": "현대글로비스",
+            "change_pct": 3.74,
+            "amount": -176.0
           },
           {
             "code": "373220",
             "name": "LG에너지솔루션",
-            "change_pct": 7.95,
-            "amount": -185.4
+            "change_pct": 1.99,
+            "amount": -172.4
           },
           {
-            "code": "105560",
-            "name": "KB금융",
-            "change_pct": 3.62,
-            "amount": -184.9
+            "code": "051910",
+            "name": "LG화학",
+            "change_pct": 4.24,
+            "amount": -146.4
           },
           {
-            "code": "207940",
-            "name": "삼성바이오로직스",
-            "change_pct": 1.94,
-            "amount": -181.8
+            "code": "003230",
+            "name": "삼양식품",
+            "change_pct": 1.89,
+            "amount": -118.5
           }
         ]
       }
@@ -500,378 +500,378 @@
       "외국인": {
         "buy": [
           {
-            "code": "036930",
-            "name": "주성엔지니어링",
-            "change_pct": 6.39,
-            "amount": 84.1
+            "code": "263860",
+            "name": "지니언스",
+            "change_pct": 1.36,
+            "amount": 90.4
           },
-          {
-            "code": "086520",
-            "name": "에코프로",
-            "change_pct": 8.08,
-            "amount": 69.0
-          },
-          {
-            "code": "247540",
-            "name": "에코프로비엠",
-            "change_pct": 11.14,
-            "amount": 67.0
-          },
-          {
-            "code": "214450",
-            "name": "파마리서치",
-            "change_pct": -0.78,
-            "amount": 44.9
-          },
-          {
-            "code": "039030",
-            "name": "이오테크닉스",
-            "change_pct": 1.52,
-            "amount": 34.6
-          },
-          {
-            "code": "240810",
-            "name": "원익IPS",
-            "change_pct": 3.71,
-            "amount": 34.4
-          },
-          {
-            "code": "950260",
-            "name": "인제니아테라퓨틱스(Reg.S)",
-            "change_pct": 0.0,
-            "amount": 33.5
-          },
-          {
-            "code": "356860",
-            "name": "티엘비",
-            "change_pct": 6.69,
-            "amount": 33.3
-          },
-          {
-            "code": "0009K0",
-            "name": "에임드바이오",
-            "change_pct": 10.37,
-            "amount": 32.6
-          },
-          {
-            "code": "041510",
-            "name": "에스엠",
-            "change_pct": -2.65,
-            "amount": 27.3
-          }
-        ],
-        "sell": [
           {
             "code": "277810",
             "name": "레인보우로보틱스",
-            "change_pct": 0.39,
-            "amount": -257.7
+            "change_pct": 1.93,
+            "amount": 50.3
           },
           {
-            "code": "263860",
-            "name": "지니언스",
-            "change_pct": -7.64,
-            "amount": -163.4
+            "code": "319660",
+            "name": "피에스케이",
+            "change_pct": -1.81,
+            "amount": 44.4
           },
           {
-            "code": "298380",
-            "name": "에이비엘바이오",
-            "change_pct": 8.74,
-            "amount": -118.7
+            "code": "030530",
+            "name": "원익홀딩스",
+            "change_pct": 4.76,
+            "amount": 40.1
           },
           {
-            "code": "218410",
-            "name": "RFHIC",
-            "change_pct": 7.7,
-            "amount": -74.9
-          },
-          {
-            "code": "310210",
-            "name": "보로노이",
-            "change_pct": 12.13,
-            "amount": -64.1
-          },
-          {
-            "code": "053800",
-            "name": "안랩",
-            "change_pct": 3.27,
-            "amount": -58.8
-          },
-          {
-            "code": "058610",
-            "name": "에스피지",
-            "change_pct": 5.83,
-            "amount": -52.1
+            "code": "241710",
+            "name": "코스메카코리아",
+            "change_pct": 1.4,
+            "amount": 38.2
           },
           {
             "code": "226950",
             "name": "올릭스",
-            "change_pct": -2.67,
-            "amount": -49.1
+            "change_pct": 6.0,
+            "amount": 37.5
           },
           {
-            "code": "092870",
-            "name": "엑시콘",
-            "change_pct": 4.04,
-            "amount": -47.6
+            "code": "042510",
+            "name": "라온시큐어",
+            "change_pct": 0.0,
+            "amount": 22.9
           },
           {
-            "code": "053300",
-            "name": "한국정보인증",
-            "change_pct": 1.28,
-            "amount": -45.8
+            "code": "042000",
+            "name": "카페24",
+            "change_pct": 0.9,
+            "amount": 21.2
+          },
+          {
+            "code": "145020",
+            "name": "휴젤",
+            "change_pct": 4.21,
+            "amount": 18.9
+          },
+          {
+            "code": "214450",
+            "name": "파마리서치",
+            "change_pct": -1.18,
+            "amount": 18.6
+          }
+        ],
+        "sell": [
+          {
+            "code": "298380",
+            "name": "에이비엘바이오",
+            "change_pct": -4.1,
+            "amount": -171.2
+          },
+          {
+            "code": "218410",
+            "name": "RFHIC",
+            "change_pct": -4.12,
+            "amount": -141.0
+          },
+          {
+            "code": "083450",
+            "name": "GST",
+            "change_pct": 2.08,
+            "amount": -84.9
+          },
+          {
+            "code": "950160",
+            "name": "코오롱티슈진",
+            "change_pct": 16.84,
+            "amount": -76.3
+          },
+          {
+            "code": "010170",
+            "name": "대한광통신",
+            "change_pct": -0.19,
+            "amount": -70.2
+          },
+          {
+            "code": "310210",
+            "name": "보로노이",
+            "change_pct": -3.22,
+            "amount": -66.5
+          },
+          {
+            "code": "053800",
+            "name": "안랩",
+            "change_pct": -2.86,
+            "amount": -55.1
+          },
+          {
+            "code": "078600",
+            "name": "대주전자재료",
+            "change_pct": -1.24,
+            "amount": -53.8
+          },
+          {
+            "code": "032500",
+            "name": "케이엠더블유",
+            "change_pct": -8.52,
+            "amount": -51.4
+          },
+          {
+            "code": "043260",
+            "name": "성호전자",
+            "change_pct": -4.14,
+            "amount": -46.2
           }
         ]
       },
       "기관": {
         "buy": [
           {
+            "code": "437730",
+            "name": "삼현",
+            "change_pct": 9.33,
+            "amount": 122.8
+          },
+          {
+            "code": "058610",
+            "name": "에스피지",
+            "change_pct": 0.59,
+            "amount": 94.1
+          },
+          {
+            "code": "277810",
+            "name": "레인보우로보틱스",
+            "change_pct": 1.93,
+            "amount": 86.4
+          },
+          {
+            "code": "108490",
+            "name": "로보티즈",
+            "change_pct": 0.53,
+            "amount": 84.7
+          },
+          {
+            "code": "030530",
+            "name": "원익홀딩스",
+            "change_pct": 4.76,
+            "amount": 79.5
+          },
+          {
             "code": "298380",
             "name": "에이비엘바이오",
-            "change_pct": 8.74,
-            "amount": 158.8
-          },
-          {
-            "code": "053800",
-            "name": "안랩",
-            "change_pct": 3.27,
-            "amount": 143.5
-          },
-          {
-            "code": "247540",
-            "name": "에코프로비엠",
-            "change_pct": 11.14,
-            "amount": 131.6
-          },
-          {
-            "code": "086520",
-            "name": "에코프로",
-            "change_pct": 8.08,
-            "amount": 105.2
-          },
-          {
-            "code": "036930",
-            "name": "주성엔지니어링",
-            "change_pct": 6.39,
-            "amount": 71.8
-          },
-          {
-            "code": "042000",
-            "name": "카페24",
-            "change_pct": 29.77,
-            "amount": 69.1
+            "change_pct": -4.1,
+            "amount": 78.5
           },
           {
             "code": "078600",
             "name": "대주전자재료",
-            "change_pct": 7.84,
-            "amount": 61.5
+            "change_pct": -1.24,
+            "amount": 56.8
           },
           {
-            "code": "196170",
-            "name": "알테오젠",
-            "change_pct": 1.61,
-            "amount": 60.7
+            "code": "247540",
+            "name": "에코프로비엠",
+            "change_pct": 0.0,
+            "amount": 50.5
+          },
+          {
+            "code": "030520",
+            "name": "한컴",
+            "change_pct": 4.11,
+            "amount": 48.6
           },
           {
             "code": "310210",
             "name": "보로노이",
-            "change_pct": 12.13,
-            "amount": 54.6
-          },
-          {
-            "code": "218410",
-            "name": "RFHIC",
-            "change_pct": 7.7,
-            "amount": 53.5
+            "change_pct": -3.22,
+            "amount": 47.7
           }
         ],
         "sell": [
           {
-            "code": "403870",
-            "name": "HPSP",
-            "change_pct": 2.21,
-            "amount": -61.2
+            "code": "222800",
+            "name": "심텍",
+            "change_pct": -3.79,
+            "amount": -77.3
           },
           {
-            "code": "214450",
-            "name": "파마리서치",
-            "change_pct": -0.78,
-            "amount": -57.2
+            "code": "098460",
+            "name": "고영",
+            "change_pct": -5.65,
+            "amount": -62.6
           },
           {
-            "code": "950260",
-            "name": "인제니아테라퓨틱스(Reg.S)",
-            "change_pct": 0.0,
-            "amount": -50.7
-          },
-          {
-            "code": "240810",
-            "name": "원익IPS",
-            "change_pct": 3.71,
-            "amount": -49.1
-          },
-          {
-            "code": "226950",
-            "name": "올릭스",
-            "change_pct": -2.67,
-            "amount": -47.2
-          },
-          {
-            "code": "039030",
-            "name": "이오테크닉스",
-            "change_pct": 1.52,
-            "amount": -44.9
+            "code": "356680",
+            "name": "엑스게이트",
+            "change_pct": -12.73,
+            "amount": -55.2
           },
           {
             "code": "319660",
             "name": "피에스케이",
-            "change_pct": -0.12,
-            "amount": -41.1
+            "change_pct": -1.81,
+            "amount": -44.2
           },
           {
-            "code": "095610",
-            "name": "테스",
-            "change_pct": 1.7,
-            "amount": -39.4
+            "code": "348370",
+            "name": "엔켐",
+            "change_pct": -15.6,
+            "amount": -38.6
           },
           {
-            "code": "126340",
-            "name": "비나텍",
-            "change_pct": 2.12,
-            "amount": -36.3
+            "code": "403870",
+            "name": "HPSP",
+            "change_pct": -2.64,
+            "amount": -37.6
           },
           {
-            "code": "425420",
-            "name": "티에프이",
-            "change_pct": 0.2,
-            "amount": -29.0
+            "code": "240810",
+            "name": "원익IPS",
+            "change_pct": -2.88,
+            "amount": -36.4
+          },
+          {
+            "code": "058470",
+            "name": "리노공업",
+            "change_pct": -3.51,
+            "amount": -34.3
+          },
+          {
+            "code": "347850",
+            "name": "디앤디파마텍",
+            "change_pct": -6.02,
+            "amount": -29.9
+          },
+          {
+            "code": "042000",
+            "name": "카페24",
+            "change_pct": 0.9,
+            "amount": -28.6
           }
         ]
       },
       "개인": {
         "buy": [
           {
-            "code": "277810",
-            "name": "레인보우로보틱스",
-            "change_pct": 0.39,
-            "amount": 258.3
+            "code": "218410",
+            "name": "RFHIC",
+            "change_pct": -4.12,
+            "amount": 160.2
           },
           {
             "code": "263860",
             "name": "지니언스",
-            "change_pct": -7.64,
-            "amount": 170.3
+            "change_pct": 1.36,
+            "amount": 122.3
           },
           {
-            "code": "226950",
-            "name": "올릭스",
-            "change_pct": -2.67,
-            "amount": 85.8
+            "code": "098460",
+            "name": "고영",
+            "change_pct": -5.65,
+            "amount": 85.4
           },
           {
-            "code": "437730",
-            "name": "삼현",
-            "change_pct": 1.33,
-            "amount": 49.9
+            "code": "083450",
+            "name": "GST",
+            "change_pct": 2.08,
+            "amount": 84.1
+          },
+          {
+            "code": "950160",
+            "name": "코오롱티슈진",
+            "change_pct": 16.84,
+            "amount": 75.7
           },
           {
             "code": "222800",
             "name": "심텍",
-            "change_pct": 2.08,
-            "amount": 48.5
-          },
-          {
-            "code": "058610",
-            "name": "에스피지",
-            "change_pct": 5.83,
-            "amount": 44.2
-          },
-          {
-            "code": "136540",
-            "name": "윈스테크넷",
-            "change_pct": 9.35,
-            "amount": 43.1
-          },
-          {
-            "code": "126340",
-            "name": "비나텍",
-            "change_pct": 2.12,
-            "amount": 42.3
-          },
-          {
-            "code": "095610",
-            "name": "테스",
-            "change_pct": 1.7,
-            "amount": 40.5
-          },
-          {
-            "code": "052400",
-            "name": "코나아이",
-            "change_pct": -0.18,
-            "amount": 40.0
-          }
-        ],
-        "sell": [
-          {
-            "code": "247540",
-            "name": "에코프로비엠",
-            "change_pct": 11.14,
-            "amount": -195.9
-          },
-          {
-            "code": "086520",
-            "name": "에코프로",
-            "change_pct": 8.08,
-            "amount": -175.2
-          },
-          {
-            "code": "036930",
-            "name": "주성엔지니어링",
-            "change_pct": 6.39,
-            "amount": -157.3
-          },
-          {
-            "code": "053800",
-            "name": "안랩",
-            "change_pct": 3.27,
-            "amount": -89.6
-          },
-          {
-            "code": "196170",
-            "name": "알테오젠",
-            "change_pct": 1.61,
-            "amount": -69.3
+            "change_pct": -3.79,
+            "amount": 74.1
           },
           {
             "code": "298380",
             "name": "에이비엘바이오",
-            "change_pct": 8.74,
-            "amount": -49.4
-          },
-          {
-            "code": "000250",
-            "name": "삼천당제약",
-            "change_pct": 5.81,
-            "amount": -47.7
-          },
-          {
-            "code": "030530",
-            "name": "원익홀딩스",
-            "change_pct": 6.83,
-            "amount": -46.5
-          },
-          {
-            "code": "080220",
-            "name": "제주반도체",
-            "change_pct": 5.62,
-            "amount": -44.7
+            "change_pct": -4.1,
+            "amount": 71.9
           },
           {
             "code": "356680",
             "name": "엑스게이트",
-            "change_pct": -4.12,
-            "amount": -38.3
+            "change_pct": -12.73,
+            "amount": 61.0
+          },
+          {
+            "code": "032500",
+            "name": "케이엠더블유",
+            "change_pct": -8.52,
+            "amount": 59.9
+          },
+          {
+            "code": "347850",
+            "name": "디앤디파마텍",
+            "change_pct": -6.02,
+            "amount": 54.5
+          }
+        ],
+        "sell": [
+          {
+            "code": "277810",
+            "name": "레인보우로보틱스",
+            "change_pct": 1.93,
+            "amount": -140.2
+          },
+          {
+            "code": "437730",
+            "name": "삼현",
+            "change_pct": 9.33,
+            "amount": -136.1
+          },
+          {
+            "code": "030530",
+            "name": "원익홀딩스",
+            "change_pct": 4.76,
+            "amount": -122.4
+          },
+          {
+            "code": "058610",
+            "name": "에스피지",
+            "change_pct": 0.59,
+            "amount": -107.1
+          },
+          {
+            "code": "108490",
+            "name": "로보티즈",
+            "change_pct": 0.53,
+            "amount": -89.8
+          },
+          {
+            "code": "226950",
+            "name": "올릭스",
+            "change_pct": 6.0,
+            "amount": -70.1
+          },
+          {
+            "code": "247540",
+            "name": "에코프로비엠",
+            "change_pct": 0.0,
+            "amount": -52.5
+          },
+          {
+            "code": "425420",
+            "name": "티에프이",
+            "change_pct": 7.31,
+            "amount": -38.7
+          },
+          {
+            "code": "456010",
+            "name": "아이씨티케이",
+            "change_pct": -10.1,
+            "amount": -36.9
+          },
+          {
+            "code": "488280",
+            "name": "에스투더블유",
+            "change_pct": 25.78,
+            "amount": -32.2
           }
         ]
       }
@@ -880,226 +880,226 @@
   "sectors": {
     "kospi": [
       {
-        "code": "1016",
-        "name": "유통",
-        "change_pct": 4.29
-      },
-      {
-        "code": "1011",
-        "name": "금속",
-        "change_pct": 3.86
-      },
-      {
-        "code": "1024",
-        "name": "증권",
-        "change_pct": 3.52
-      },
-      {
-        "code": "1017",
-        "name": "전기·가스",
-        "change_pct": 3.19
-      },
-      {
-        "code": "1046",
-        "name": "IT 서비스",
-        "change_pct": 3.08
-      },
-      {
-        "code": "1008",
-        "name": "화학",
-        "change_pct": 2.92
-      },
-      {
-        "code": "1010",
-        "name": "비금속",
-        "change_pct": 2.25
-      },
-      {
-        "code": "1014",
-        "name": "의료·정밀기기",
-        "change_pct": 2.25
-      },
-      {
-        "code": "1025",
-        "name": "보험",
-        "change_pct": 2.17
-      },
-      {
-        "code": "1007",
-        "name": "종이·목재",
-        "change_pct": 2.1
-      },
-      {
-        "code": "1021",
-        "name": "금융",
-        "change_pct": 2.05
-      },
-      {
-        "code": "1013",
-        "name": "전기전자",
-        "change_pct": 2.04
-      },
-      {
-        "code": "1018",
-        "name": "건설",
-        "change_pct": 1.64
-      },
-      {
-        "code": "1006",
-        "name": "섬유·의류",
-        "change_pct": 1.56
-      },
-      {
-        "code": "1012",
-        "name": "기계·장비",
-        "change_pct": 1.51
-      },
-      {
-        "code": "1015",
-        "name": "운송장비·부품",
-        "change_pct": 1.41
-      },
-      {
-        "code": "1026",
-        "name": "일반서비스",
-        "change_pct": 1.31
-      },
-      {
-        "code": "1045",
-        "name": "부동산",
-        "change_pct": 1.31
-      },
-      {
         "code": "1009",
         "name": "제약",
-        "change_pct": 1.13
-      },
-      {
-        "code": "1020",
-        "name": "통신",
-        "change_pct": 0.78
+        "change_pct": 2.84
       },
       {
         "code": "1019",
         "name": "운송·창고",
-        "change_pct": -0.26
+        "change_pct": 2.2
+      },
+      {
+        "code": "1007",
+        "name": "종이·목재",
+        "change_pct": 1.89
+      },
+      {
+        "code": "1008",
+        "name": "화학",
+        "change_pct": 1.43
+      },
+      {
+        "code": "1015",
+        "name": "운송장비·부품",
+        "change_pct": 1.23
       },
       {
         "code": "1047",
         "name": "오락·문화",
-        "change_pct": -0.57
+        "change_pct": 1.21
       },
       {
         "code": "1005",
         "name": "음식료·담배",
-        "change_pct": -1.04
+        "change_pct": 1.01
+      },
+      {
+        "code": "1046",
+        "name": "IT 서비스",
+        "change_pct": 0.83
+      },
+      {
+        "code": "1045",
+        "name": "부동산",
+        "change_pct": 0.72
+      },
+      {
+        "code": "1017",
+        "name": "전기·가스",
+        "change_pct": 0.43
+      },
+      {
+        "code": "1010",
+        "name": "비금속",
+        "change_pct": 0.42
+      },
+      {
+        "code": "1006",
+        "name": "섬유·의류",
+        "change_pct": 0.3
+      },
+      {
+        "code": "1020",
+        "name": "통신",
+        "change_pct": 0.22
+      },
+      {
+        "code": "1025",
+        "name": "보험",
+        "change_pct": 0.13
+      },
+      {
+        "code": "1012",
+        "name": "기계·장비",
+        "change_pct": 0.09
+      },
+      {
+        "code": "1026",
+        "name": "일반서비스",
+        "change_pct": -0.22
+      },
+      {
+        "code": "1021",
+        "name": "금융",
+        "change_pct": -0.4
+      },
+      {
+        "code": "1024",
+        "name": "증권",
+        "change_pct": -0.72
+      },
+      {
+        "code": "1011",
+        "name": "금속",
+        "change_pct": -1.2
+      },
+      {
+        "code": "1018",
+        "name": "건설",
+        "change_pct": -1.23
+      },
+      {
+        "code": "1016",
+        "name": "유통",
+        "change_pct": -1.74
+      },
+      {
+        "code": "1014",
+        "name": "의료·정밀기기",
+        "change_pct": -1.87
+      },
+      {
+        "code": "1013",
+        "name": "전기전자",
+        "change_pct": -2.54
       }
     ],
     "kosdaq": [
       {
-        "code": "2031",
-        "name": "금융",
-        "change_pct": 5.89
-      },
-      {
-        "code": "2072",
-        "name": "전기전자",
-        "change_pct": 4.27
-      },
-      {
-        "code": "2065",
-        "name": "화학",
-        "change_pct": 3.67
-      },
-      {
-        "code": "2012",
-        "name": "일반서비스",
-        "change_pct": 3.59
+        "code": "2114",
+        "name": "통신",
+        "change_pct": 3.87
       },
       {
         "code": "2029",
         "name": "운송·창고",
-        "change_pct": 3.55
-      },
-      {
-        "code": "2074",
-        "name": "의료·정밀기기",
-        "change_pct": 3.17
-      },
-      {
-        "code": "2067",
-        "name": "비금속",
-        "change_pct": 3.07
-      },
-      {
-        "code": "2070",
-        "name": "기계·장비",
-        "change_pct": 3.05
-      },
-      {
-        "code": "2068",
-        "name": "금속",
-        "change_pct": 2.74
-      },
-      {
-        "code": "2118",
-        "name": "IT 서비스",
-        "change_pct": 2.54
-      },
-      {
-        "code": "2066",
-        "name": "제약",
-        "change_pct": 2.31
+        "change_pct": 3.85
       },
       {
         "code": "2075",
         "name": "운송장비·부품",
-        "change_pct": 2.25
-      },
-      {
-        "code": "2062",
-        "name": "종이·목재",
-        "change_pct": 2.16
-      },
-      {
-        "code": "2056",
-        "name": "음식료·담배",
-        "change_pct": 1.73
-      },
-      {
-        "code": "2027",
-        "name": "유통",
-        "change_pct": 1.58
-      },
-      {
-        "code": "2058",
-        "name": "섬유·의류",
-        "change_pct": 1.29
-      },
-      {
-        "code": "2026",
-        "name": "건설",
-        "change_pct": 1.27
-      },
-      {
-        "code": "2077",
-        "name": "기타제조",
-        "change_pct": 0.57
-      },
-      {
-        "code": "2114",
-        "name": "통신",
-        "change_pct": -1.18
+        "change_pct": 3.09
       },
       {
         "code": "2063",
         "name": "출판·매체복제",
-        "change_pct": -1.78
+        "change_pct": 2.07
+      },
+      {
+        "code": "2062",
+        "name": "종이·목재",
+        "change_pct": 0.58
+      },
+      {
+        "code": "2056",
+        "name": "음식료·담배",
+        "change_pct": 0.57
+      },
+      {
+        "code": "2026",
+        "name": "건설",
+        "change_pct": 0.2
+      },
+      {
+        "code": "2077",
+        "name": "기타제조",
+        "change_pct": 0.12
+      },
+      {
+        "code": "2118",
+        "name": "IT 서비스",
+        "change_pct": 0.05
       },
       {
         "code": "2037",
         "name": "오락·문화",
-        "change_pct": -2.06
+        "change_pct": -0.03
+      },
+      {
+        "code": "2058",
+        "name": "섬유·의류",
+        "change_pct": -0.29
+      },
+      {
+        "code": "2068",
+        "name": "금속",
+        "change_pct": -0.5
+      },
+      {
+        "code": "2070",
+        "name": "기계·장비",
+        "change_pct": -0.63
+      },
+      {
+        "code": "2027",
+        "name": "유통",
+        "change_pct": -0.79
+      },
+      {
+        "code": "2074",
+        "name": "의료·정밀기기",
+        "change_pct": -0.81
+      },
+      {
+        "code": "2065",
+        "name": "화학",
+        "change_pct": -0.85
+      },
+      {
+        "code": "2012",
+        "name": "일반서비스",
+        "change_pct": -1.03
+      },
+      {
+        "code": "2072",
+        "name": "전기전자",
+        "change_pct": -1.03
+      },
+      {
+        "code": "2031",
+        "name": "금융",
+        "change_pct": -1.04
+      },
+      {
+        "code": "2066",
+        "name": "제약",
+        "change_pct": -1.25
+      },
+      {
+        "code": "2067",
+        "name": "비금속",
+        "change_pct": -1.76
       }
     ]
   }
