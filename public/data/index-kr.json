@@ -1,6 +1,6 @@
 {
-  "date": "20261210",
-  "updatedAt": "2026-12-10T07:21:44Z",
+  "date": "20261211",
+  "updatedAt": "2026-12-10T23:58:16Z",
   "kospi": {
     "value": 5351.09,
     "change_pct": 1.71,
@@ -16,48 +16,18 @@
     "tradeDate": "2026-12-10"
   },
   "kr3y": {
-    "value": 3.612,
-    "change_bp": -2.8,
-    "tradeDate": "20261210"
+    "value": 3.628,
+    "change_bp": -1.2,
+    "tradeDate": "20261211"
   },
   "kr10y": {
-    "value": 3.719,
-    "change_bp": -5.7,
-    "tradeDate": "20261210"
+    "value": 3.73,
+    "change_bp": -4.6,
+    "tradeDate": "20261211"
   },
   "usdkrw": {
-    "value": 1319.88,
-    "change": 3.49,
+    "value": 1328.39,
+    "change": 12.0,
     "prevClose": 1316.39
-  },
-  "tradingValue": {
-    "tradeDate": "20261210",
-    "kospi": {
-      "value": 19.86,
-      "raw": 19859062948262,
-      "change_pct": 56.5,
-      "prevRaw": 12688207965454
-    },
-    "kosdaq": {
-      "value": 9.69,
-      "raw": 9686571681630,
-      "change_pct": 43.3,
-      "prevRaw": 6758873373848
-    }
-  },
-  "breadth": {
-    "tradeDate": "20261210",
-    "kospi": {
-      "up": 431,
-      "down": 426,
-      "flat": 78,
-      "total": 935
-    },
-    "kosdaq": {
-      "up": 963,
-      "down": 667,
-      "flat": 205,
-      "total": 1835
-    }
   }
 }
