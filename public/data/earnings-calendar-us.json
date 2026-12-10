@@ -36,22 +36,6 @@
       "surprise": "+0.8%"
     },
     {
-      "date": "2026-12-11",
-      "dayOfWeek": "금",
-      "time": "AMC",
-      "country": "US",
-      "symbol": "COST",
-      "name": "코스트코",
-      "marketCapRank": 17,
-      "quarter": "26Q3",
-      "epsForecast": "$4.94",
-      "epsActual": null,
-      "epsPreviousYoY": "$4.50",
-      "revenueForecast": "$75.02B",
-      "revenueActual": null,
-      "surprise": null
-    },
-    {
       "date": "2026-12-15",
       "dayOfWeek": "화",
       "time": "AMC",
@@ -108,10 +92,10 @@
       "name": "마이크론",
       "marketCapRank": 83,
       "quarter": "26Q3",
-      "epsForecast": "$38.26",
+      "epsForecast": "$38.28",
       "epsActual": null,
       "epsPreviousYoY": "$4.78",
-      "revenueForecast": "$61.92B",
+      "revenueForecast": "$61.94B",
       "revenueActual": null,
       "surprise": null
     }
