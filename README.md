@@ -67,6 +67,42 @@ PPT 마스터 v4에서 추출:
 | 하락 | `#EF4444` |
 | IB 관점 포인트 | `#F59E0B` |
 
+## 국내 데이터 기준 (정규장)
+
+KRX 애프터마켓(16:00~20:00) 때문에 16시 이후 시세·수급에는 정규장이 아닌 체결이 섞인다.
+국내 마감 데이터는 **정규장 기준**(15:30 종가, 정규장 투자자별 자료)으로 하루 한 번 저장하고, 그 뒤에는 덮어쓰지 않는다.
+
+| 파일 (`public/data/`) | 내용 | 갱신 |
+|---|---|---|
+| `market-flow.json` | 투자자별 수급·종목 TOP10·업종 | 정규장 스냅샷 |
+| `index-kr.json` | 지수·거래대금·상승하락 / 국고채·원달러 | 정규장 스냅샷 / 따로 여러 번 |
+| `kr-close-prices.json` | 전 종목 정규장 종가 (`/api/quote` 가 사용) | 정규장 스냅샷 |
+| `kr-close-history.json` | 일별 거래대금·수급 합계, 최근 60거래일 | 정규장 스냅샷 |
+
+**기준 표시 필드**
+
+- `basis` — `regular_session`(정규장) / `after_market_mixed`(스냅샷 실패 시 비상용) / `intraday_forced`(수동 force)
+- `snapshotAt`·`snapshotEndAt` — 수집 시작·끝. `updatedAt` 은 파일을 마지막으로 쓴 시각이라 금리·환율만 갱신해도 바뀐다
+- `tradingValue.*.change_pct` — 직전 거래일의 정규장 값과 비교. 비교할 값이 없으면 `null` 이고 이유는 `changeNote`
+- `kr3y`·`kr10y` 의 `session` — 금융투자협회 최종호가 `오후` / `오전` / `unknown`
+- `usdkrw.basis` — `seoul_close_1530`(서울 15:30 종가) / `yahoo_live`(15:30 종가가 아님)
+
+**워크플로 시각표 (`data-update.yml`, KST 평일)**
+
+| 시작 시각 | 하는 일 |
+|---|---|
+| ~15:00 | 없음 — 장중 값이 마감 파일에 들어가지 않게 바로 끝낸다 |
+| 15:00~15:59 | 15:47 부터 수급, 15:52 부터 시세를 받아 15:59 전에 스냅샷 저장. 못 끝내면 실패(빨간색). 이미 있으면 바로 끝 |
+| 15:59~ | 스냅샷이 있으면 금리·환율만 갱신. 없으면 `after_market_mixed` 로 저장 |
+| 16:15~16:45 | 위 작업 뒤 국고채 오후 최종호가가 나올 때까지(보통 16:22~16:31) 1분마다 확인 |
+
+- 시세를 15:52 부터 받는 이유: KRX 시세는 **20분 지연**이라 15:30 종가는 15:50 이후에 보인다.
+- 시각은 `.github/config/kr_market_schedule.json` 에서 바꾼다. 수능일처럼 장이 밀리는 날은 `overrides` 에 날짜와 `shiftMinutes` 를 적는다.
+- GitHub 예약 실행은 2~20시간씩 늦게 시작되므로, 제시각 실행은 외부 트리거(cron-job.org → `workflow_dispatch`)로 건다.
+  스냅샷용 **15:40** 이 반드시 필요하고, 16:05·16:20·17:30 은 금리·환율 확정용이다.
+- 필요한 GitHub Secret: `KRX_ID`, `KRX_PW`, `ECOS_API_KEY`(원/달러 15:30 종가·국고채 오후값. 없으면 Yahoo·KRX 값만 쓴다)
+- 시험: `python -m unittest discover -s .github/scripts/tests`
+
 ## 한국 실적 서프라이즈 (스냅샷 시스템)
 
 네이버금융은 발표 후 forecast 컬럼이 actual로 덮어써져 같은 분기의 보존된 forecast가 없습니다.

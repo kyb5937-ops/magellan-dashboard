@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { fetchQuote } from "@/lib/api/yahoo";
 import { fetchFredYield } from "@/lib/api/fred";
 import { fetchEcosYield } from "@/lib/api/ecos";
+import { fetchKrQuote, krCode } from "@/lib/api/krQuote";
 
 export async function GET(req: NextRequest) {
   const symbol = req.nextUrl.searchParams.get("symbol");
@@ -17,8 +18,8 @@ export async function GET(req: NextRequest) {
     // ── 가상 심볼: 미국 10Y-2Y 스프레드 ──
     if (symbol === "SPREAD_US_10Y2Y") {
       const [us10y, us2y] = await Promise.all([
-        fetchFredYield("DGS10"),
-        fetchFredYield("DGS2"),
+        fetchFredYield("DGS10", { noStore: true }),
+        fetchFredYield("DGS2", { noStore: true }),
       ]);
       const value = us10y.value - us2y.value;
       const previousValue = us10y.previousValue - us2y.previousValue;
@@ -66,8 +67,14 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    // ── 한국 종목: 마감 후에는 KRX 정규장 종가 파일, 장중에는 야후 ──
+    const code = krCode(symbol);
+    if (code) {
+      return NextResponse.json(await fetchKrQuote(code, symbol));
+    }
+
     // ── 기본: 야후 ──
-    const quote = await fetchQuote(symbol);
+    const quote = await fetchQuote(symbol, { noStore: true });
     return NextResponse.json(quote);
   } catch (err) {
     return NextResponse.json(

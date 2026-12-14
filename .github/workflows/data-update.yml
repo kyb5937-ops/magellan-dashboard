@@ -1,20 +1,31 @@
 name: 데이터 자동 갱신
 
-# 실행 조건
+# 국내 마감 데이터(정규장 기준). 실행 시각에 따라 스크립트가 할 일을 스스로 정한다.
+#   ~15:00         아무것도 하지 않음(장중 값이 마감 파일에 들어가는 것을 막음)
+#   15:00~15:59    15:47 까지 기다렸다가 정규장 스냅샷 수집. 이미 있으면 바로 끝냄
+#   15:59~         스냅샷이 있으면 금리·환율만 갱신, 없으면 비상용(after_market_mixed) 저장
+#   16:15~16:45    국고채 오후 최종호가가 나올 때까지 기다려 갱신
+# 시각 값: .github/config/kr_market_schedule.json
+#
+# ⚠️ GitHub 예약 실행은 2~20시간씩 늦게 시작된다(2026-09~12 기록). 아래 cron 은 보조 수단이고,
+#    제시각 실행은 외부 트리거(workflow_dispatch)가 맡는다. 시각표는 README 참고.
 on:
-  # 매일 한국시간 16:05, 16:15, 16:45, 17:15 (UTC 07:05, 07:15, 07:45, 08:15)
-  # KRX 정규장 종가 데이터(15:45 발표) 이후 여러 번 시도
-  # GitHub Actions cron은 보통 5~30분 지연되므로 다중 슬롯으로 안정성 확보
-  # 16:05 슬롯은 이브닝 16:30 작성 전 최소 1회 갱신 보장용
-  # 동일 데이터면 commit 단계에서 자동 skip (중복 push 없음)
   schedule:
-    - cron: '5 7 * * 1-5'    # UTC 07:05 = KST 16:05 (장 마감 35분 후, 이브닝 16:30 작성 대비)
+    - cron: '25 6 * * 1-5'   # KST 15:25 정규장 스냅샷(대기 후 수집)
+    - cron: '35 6 * * 1-5'   # KST 15:35
+    - cron: '42 6 * * 1-5'   # KST 15:42
+    - cron: '5 7 * * 1-5'    # KST 16:05 금리·환율, 스냅샷이 없으면 비상용
     - cron: '15 7 * * 1-5'   # KST 16:15
     - cron: '45 7 * * 1-5'   # KST 16:45
     - cron: '15 8 * * 1-5'   # KST 17:15
 
-  # GitHub Actions 탭에서 수동으로도 실행 가능
+  # 외부 트리거와 수동 실행. 입력 없이 부르면 예약 실행과 똑같이 시각을 보고 판단한다.
   workflow_dispatch:
+    inputs:
+      force:
+        description: '정해진 시각 밖에서도 마감 파일을 다시 쓴다(장중 값이 들어갈 수 있음)'
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}
@@ -23,55 +34,63 @@ concurrency:
 jobs:
   update-data:
     runs-on: ubuntu-latest
+    # 15:00 에 시작하면 47분 기다린다. 장이 1시간 밀리는 수능일까지 감안한 상한.
+    timeout-minutes: 150
     steps:
-      # 1. 저장소 코드 체크아웃
       - name: 저장소 체크아웃
         uses: actions/checkout@v4
         with:
           # commit/push 권한 부여
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      # 2. Python 3.11 설치
       - name: Python 설치
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      # 3. 의존성 설치 (pykrx + pandas)
       - name: 패키지 설치
         run: |
           pip install pykrx pandas requests
 
-      # 4. 오늘 날짜 계산 (한국시간 기준)
-      # 오늘 16:15+ 실행 시 오늘 데이터 수집
-      - name: 오늘 날짜 계산
-        id: date
-        run: |
-          # 한국시간 (UTC+9) 기준 오늘 날짜
-          KST_DATE=$(TZ='Asia/Seoul' date +%Y%m%d)
-          echo "date=$KST_DATE" >> $GITHUB_OUTPUT
-          echo "오늘 (KST): $KST_DATE"
-
-      # 5. 데이터 수집 스크립트 실행
-      - name: 시장 데이터 수집
+      - name: 마감 데이터 수집
         env:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
-          TARGET_DATE: ${{ steps.date.outputs.date }}
+          # 원/달러 15:30 종가와 국고채 오후값 확인용. 없으면 Yahoo·KRX 값만 쓴다.
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+          FORCE: ${{ inputs.force || 'false' }}
         run: |
-          python .github/scripts/fetch_market_data.py
+          python -u .github/scripts/fetch_market_data.py
 
-      # 6. 변경사항 commit + push (변경이 있을 때만)
-      - name: 변경사항 커밋
+      - name: 마감 데이터 커밋
         run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add public/data/market-flow.json public/data/index-kr.json
-          # 변경사항이 있는지 확인
-          if git diff --staged --quiet; then
-            echo "변경사항 없음 - skip"
-          else
-            git commit -m "데이터 자동 갱신 ${{ steps.date.outputs.date }}"
-            git push
-            echo "✅ 갱신 완료"
-          fi
+          bash .github/scripts/commit_push.sh \
+            "데이터 자동 갱신 $(TZ=Asia/Seoul date +%Y%m%d)" \
+            public/data/market-flow.json public/data/index-kr.json \
+            public/data/kr-close-prices.json public/data/kr-close-history.json
+
+      # [임시] 스냅샷 시각을 정하기 위한 진단. 로그에만 남긴다(kr_diagnostics.py 참고).
+      # 16:05 실행은 16:14 까지 2분마다, 16:20 실행은 한 번 스냅샷과 비교한다.
+      - name: 진단 - 스냅샷과 현재 값 비교
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+        run: |
+          python -u .github/scripts/kr_diagnostics.py
+
+      # 위에서 먼저 커밋한 뒤 기다린다. 16:15~16:45 밖이면 바로 끝난다.
+      - name: 국고채 오후 최종호가 대기
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+          ECOS_API_KEY: ${{ secrets.ECOS_API_KEY }}
+        run: |
+          python -u .github/scripts/fetch_market_data.py --poll-yields
+
+      - name: 금리·환율 커밋
+        run: |
+          bash .github/scripts/commit_push.sh \
+            "금리·환율 갱신 $(TZ=Asia/Seoul date +%Y%m%d)" \
+            public/data/index-kr.json

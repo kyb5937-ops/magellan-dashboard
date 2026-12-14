@@ -28,18 +28,31 @@ export interface KrxTreasuryEntry {
   value: number;       // 수익률 %
   change_bp: number;   // 전일대비 bp
   tradeDate: string;
+  session?: string;    // 금융투자협회 최종호가 구분: "오후" / "오전" / "unknown"
+  source?: string;
+  fetchedAt?: string;
 }
 
-// 원/달러 (Yahoo USDKRW=X, 이브닝 배치가 당일치 기록)
+// 원/달러 (서울 15:30 종가. 아직 안 나왔으면 Yahoo 시세 — basis 로 구분)
 export interface KrxUsdKrwEntry {
   value: number;       // 환율
   change: number;      // 전일대비 원
   prevClose: number;
+  basis?: string;      // "seoul_close_1530" / "yahoo_live"
+  prevBasis?: string;  // prevClose 의 기준: "seoul_close_1530" / "yahoo_daily_close"
+  source?: string;
+  asOf?: string;       // 시세 시각
+  prevDate?: string;
+  fetchedAt?: string;
 }
 
 export interface KrxIndexFile {
   date: string;
-  updatedAt?: string;
+  updatedAt?: string;      // 파일을 마지막으로 쓴 시각(금리·환율 갱신 포함)
+  basis?: string;          // "regular_session" / "after_market_mixed"
+  snapshotAt?: string;     // 지수·거래대금·상승하락 수집 시작
+  snapshotEndAt?: string;
+  basisNote?: string;
   kospi?: KrxIndexEntry;
   kosdaq?: KrxIndexEntry;
   kr3y?: KrxTreasuryEntry;

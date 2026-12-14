@@ -35,6 +35,10 @@ interface IndicatorResult {
    * AI 보고서·사용자가 데이터 신선도를 검증할 수 있도록 노출.
    */
   dataTimestamp?: string | null;
+  // 국내 파일(index-kr.json) 값의 기준 — 지수·환율은 basis, 국고채는 session
+  basis?: string;
+  session?: string;
+  source?: string;
 }
 
 // fetchIndicator 가 만든 공통 메타 필드 묶음 (각 어댑터가 spread 로 합침)
@@ -315,8 +319,10 @@ async function fetchIndicator(meta: IndicatorMeta): Promise<IndicatorResult> {
           typeof entry.value === "number" &&
           typeof entry.change_pct === "number"
         ) {
-          // dataTimestamp: updatedAt 우선, 없으면 tradeDate 기반(KRX 마감 ≈ 15:30 KST = 06:30 UTC)
+          // dataTimestamp: 지수를 수집한 시각(snapshotAt). updatedAt 은 금리·환율만 갱신해도 바뀐다.
+          // 둘 다 없으면 tradeDate 기반(KRX 마감 ≈ 15:30 KST = 06:30 UTC)
           const dataTimestamp =
+            file?.snapshotAt ??
             file?.updatedAt ??
             (entry.tradeDate ? `${entry.tradeDate}T06:30:00Z` : null);
 
@@ -327,6 +333,7 @@ async function fetchIndicator(meta: IndicatorMeta): Promise<IndicatorResult> {
             changeType: "pct",
             dataDate: entry.tradeDate,
             dataTimestamp,
+            ...(file?.basis && { basis: file.basis }),
           };
         }
 
@@ -364,7 +371,9 @@ async function fetchIndicator(meta: IndicatorMeta): Promise<IndicatorResult> {
               change: entry.change_bp,
               changeType: "bp",
               dataDate: entry.tradeDate,
-              dataTimestamp: file?.updatedAt ?? null,
+              dataTimestamp: entry.fetchedAt ?? file?.updatedAt ?? null,
+              ...(entry.session && { session: entry.session }),
+              ...(entry.source && { source: entry.source }),
             };
           }
           // 폴백: ECOS 일별 금리
@@ -385,7 +394,9 @@ async function fetchIndicator(meta: IndicatorMeta): Promise<IndicatorResult> {
             change: entry.change,
             changeType: "won",
             dataDate: file?.date,
-            dataTimestamp: file?.updatedAt ?? null,
+            dataTimestamp: entry.asOf ?? file?.updatedAt ?? null,
+            ...(entry.basis && { basis: entry.basis }),
+            ...(entry.source && { source: entry.source }),
           };
         }
         // 폴백: Yahoo + ECOS 매매기준율

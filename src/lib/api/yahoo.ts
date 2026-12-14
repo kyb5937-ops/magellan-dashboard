@@ -53,7 +53,12 @@ function normalizeSymbol(input: string): string {
 }
 
 // 현재가·요약 정보 가져오기
-export async function fetchQuote(input: string): Promise<QuoteData> {
+// noStore: Next 캐시를 쓰지 않는다. revalidate 캐시는 만료된 값을 먼저 돌려주고 뒤에서 갱신하므로,
+//   한동안 조회가 없던 종목은 첫 응답에 며칠 전 시세가 나온다.
+export async function fetchQuote(
+  input: string,
+  options: { noStore?: boolean } = {}
+): Promise<QuoteData> {
   const symbol = normalizeSymbol(input);
   // range=1mo 로 넓게 가져와서 최근 거래일 여러 개를 확보 (공휴일·연휴 대응)
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1mo`;
@@ -61,11 +66,18 @@ export async function fetchQuote(input: string): Promise<QuoteData> {
   const res = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0" },
     // 15분 지연 데이터이므로 1분 캐시만 해도 충분
-    next: { revalidate: 60 },
+    ...(options.noStore ? { cache: "no-store" as const } : { next: { revalidate: 60 } }),
   });
 
   if (!res.ok) {
-    throw new Error(`야후 요청 실패: ${res.status}`);
+    const failure = new Error(`야후 요청 실패: ${res.status}`);
+    // 코스닥 종목을 .KS 로 물으면 빈 result 가 아니라 404 가 온다 → .KQ 로 재시도
+    if (symbol.endsWith(".KS")) {
+      return fetchQuote(symbol.replace(".KS", ".KQ"), options).catch(() => {
+        throw failure;
+      });
+    }
+    throw failure;
   }
 
   const json = await res.json();
@@ -74,7 +86,7 @@ export async function fetchQuote(input: string): Promise<QuoteData> {
   if (!result) {
     // 한국 종목인데 .KS 에서 실패한 경우 .KQ(코스닥)로 재시도
     if (symbol.endsWith(".KS")) {
-      return fetchQuote(symbol.replace(".KS", ".KQ"));
+      return fetchQuote(symbol.replace(".KS", ".KQ"), options);
     }
     throw new Error(`종목을 찾을 수 없습니다: ${input}`);
   }
@@ -235,10 +247,20 @@ export async function fetchChart(
 
   const res = await fetch(url, {
     headers: { "User-Agent": "Mozilla/5.0" },
-    next: { revalidate: 300 }, // 차트는 5분 캐시
+    // revalidate 캐시는 만료된 값을 먼저 돌려주므로 쓰지 않는다(fetchQuote 의 noStore 설명 참고)
+    cache: "no-store",
   });
 
-  if (!res.ok) throw new Error(`차트 요청 실패: ${res.status}`);
+  if (!res.ok) {
+    const failure = new Error(`차트 요청 실패: ${res.status}`);
+    // 코스닥 종목을 .KS 로 물으면 404 가 온다 → .KQ 로 재시도
+    if (symbol.endsWith(".KS")) {
+      return fetchChart(symbol.replace(".KS", ".KQ"), range).catch(() => {
+        throw failure;
+      });
+    }
+    throw failure;
+  }
 
   const json = await res.json();
   const result = json?.chart?.result?.[0];

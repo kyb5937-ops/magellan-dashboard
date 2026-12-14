@@ -1,0 +1,20 @@
+{
+  "_comment": "국내 마감 데이터 수집 시각(KST). 수능일처럼 장 시간이 밀리는 날은 overrides 에 날짜와 shiftMinutes 를 적는다. waitFrom 은 밀리지 않는다(평소 시각에 걸린 트리거가 그대로 기다리게).",
+  "default": {
+    "marketClose": "15:30",
+    "waitFrom": "15:00",
+    "snapshotStart": "15:47",
+    "priceReady": "15:52",
+    "snapshotDeadline": "15:59",
+    "morningYieldUntil": "16:15",
+    "afternoonYieldFrom": "16:00",
+    "ratesPollFrom": "16:15",
+    "ratesPollUntil": "16:45"
+  },
+  "_priceReady": "KRX 시세는 20분 지연이라 15:30 종가는 15:50 이후에 보인다. 이보다 앞당기면 종가가 아닌 값이 저장된다.",
+  "flowRecheckSeconds": 60,
+  "flowToleranceEok": 30,
+  "overrides": {
+    "2026-11-19": { "shiftMinutes": 60, "note": "수능일 — 정규장 10:00~16:30" }
+  }
+}

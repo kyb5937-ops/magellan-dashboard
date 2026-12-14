@@ -1,40 +1,67 @@
 """
-GitHub Actions 환경에서 실행되는 시장 데이터 자동 수집 스크립트
+GitHub Actions 환경에서 실행되는 국내 시장 데이터 수집 스크립트
 
-기존 사용자 PC의 get_market_flow_v7.py 와 동일한 로직.
-차이점:
-  - 날짜를 환경변수 TARGET_DATE 에서 받음 (input() 제거)
-  - KRX 로그인 정보를 환경변수에서 받음
-  - 대시보드 경로 = 현재 디렉터리 (GitHub 저장소 루트)
-  - 자동 종료 (input() 대기 없음)
+[2026-12 정규장 기준]
+  KRX 애프터마켓(16:00~20:00)이 생겨 16시 이후 시세·수급에는 정규장이 아닌 체결이 섞인다.
+  그래서 장 마감 직후(KST 15:47~15:59)에 하루 한 번 '정규장 스냅샷'을 찍고,
+  그 뒤 실행은 스냅샷을 덮어쓰지 않고 금리·환율만 갱신한다.
 
-[2026-06 추가] 코스피·코스닥 본 지수의 KRX 공식 종가/등락률을
-  public/data/index-kr.json 으로 함께 저장한다.
-  (Yahoo가 특정 거래일 데이터를 누락해 등락률이 깨지는 문제의 근본 처방)
+  실행 시각별 동작은 kr_session.decide(), 시각 값은 .github/config/kr_market_schedule.json.
+
+저장 파일(public/data/)
+  market-flow.json       투자자별 수급·종목 TOP10·업종
+  index-kr.json          지수·거래대금·상승하락·국고채·원달러
+  kr-close-prices.json   전 종목 정규장 종가(/api/quote 가 읽음) — 정규장 스냅샷일 때만
+  kr-close-history.json  일별 거래대금·수급 합계(전일비 계산용) — 정규장 스냅샷일 때만
+
+환경변수
+  KRX_ID, KRX_PW   필수
+  ECOS_API_KEY     선택 — 없으면 원/달러는 Yahoo, 국고채는 KRX 값만 쓴다
+  FORCE=true       정해진 시각 밖에서도 수집(workflow_dispatch 입력)
+  KST_NOW          시험용 현재 시각(ISO 8601). OUTPUT_DIR 와 함께 써야 한다
+  OUTPUT_DIR       저장 위치(기본 public/data)
+
+사용법
+  python fetch_market_data.py                마감 데이터 수집
+  python fetch_market_data.py --poll-yields  국고채 오후 최종호가가 나올 때까지 기다려 갱신
 """
 
-import os
 import json
+import os
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
-import pandas as pd
 
-# ── 환경변수에서 받기 ──
-TARGET_DATE = os.environ.get("TARGET_DATE")
-if not TARGET_DATE:
-    print("❌ TARGET_DATE 환경변수가 없습니다", file=sys.stderr)
-    sys.exit(1)
+import kr_rates
+from kr_session import (
+    BASIS_FORCED, BASIS_MIXED, BASIS_REGULAR,
+    FORCED, MIXED, RATES, SKIP, SNAPSHOT, WAIT,
+    Clock, decide, load_schedule,
+)
+from kr_diagnostics import PROBE_AFTER, PROBE_LEAD, Top10Probe
+from krx_login import relogin
 
-# KRX 로그인 정보는 환경변수에 이미 설정되어 있음 (workflow에서 export)
-if not os.environ.get("KRX_ID") or not os.environ.get("KRX_PW"):
-    print("❌ KRX_ID 또는 KRX_PW 환경변수가 없습니다", file=sys.stderr)
-    sys.exit(1)
+# pykrx 는 import 하는 순간 KRX 에 로그인한다. 기다리는 동안 세션이 만료되지 않도록
+# 수집 직전에 connect_krx() 로 불러온다.
+stock = None
 
-from pykrx import stock
-from pykrx import bond
+HISTORY_DAYS = 60
 
-# ── 대시보드 JSON 출력 위치 (저장소 루트 기준) ──
-DASHBOARD_PATH = os.getcwd()
+BASIS_NOTES = {
+    BASIS_REGULAR: "정규장 기준(15:30 종가·KRX 정규장 투자자별 자료). 16:00 애프터마켓 체결 제외",
+    BASIS_MIXED: "정규장 스냅샷 실패로 16:00 이후 수집한 비상용 값. 수급에 애프터마켓 체결이 섞일 수 있고, "
+                 "종목 등락률은 16:20 이후 수집분부터 섞인다(KRX 시세 20분 지연)",
+    BASIS_FORCED: "수동 실행(force)으로 정해진 시각 밖에서 수집한 값. 종가가 아닐 수 있음",
+}
+
+
+class Holiday(Exception):
+    """휴장일."""
+
+
+class CollectError(Exception):
+    """수집 실패 — 워크플로를 빨간색으로 끝낸다."""
+
 
 INSTITUTIONS = ['은행', '금융투자', '보험', '투신', '사모', '기타금융', '연기금']
 
@@ -55,6 +82,13 @@ KOSDAQ_SECTOR_CODES = [
     "2062", "2063", "2065", "2066", "2067", "2068", "2070", "2072",
     "2074", "2075", "2077", "2114", "2118",
 ]
+
+
+def connect_krx():
+    global stock
+    if stock is None:
+        from pykrx import stock as krx_stock
+        stock = krx_stock
 
 
 def fetch_market_flow(date, market):
@@ -99,17 +133,14 @@ def get_institution_total(df_sell, df_buy, df_net):
     }
 
 
-def get_top_stocks(date, market, investor, top_n=10):
+def get_top_stocks(date, market, investor, change_map, top_n=10):
+    """change_map: KRX 공식 일간 등락률(전일 종가比) {종목코드: %} — fetch_prices() 결과.
+    (종가-시가)/시가 시가比 fallback 은 잘못된 값이므로 절대 부활시키지 않는다."""
     df = stock.get_market_net_purchases_of_equities(
         date, date, market, investor
     )
     if df is None or df.empty:
         return {"buy": [], "sell": []}
-
-    # KRX 공식 일간 등락률(전일 종가比)을 OHLCV 의 '등락률' 컬럼에서 직접 사용.
-    # (종가-시가)/시가 시가比 fallback 은 잘못된 값이므로 절대 부활시키지 않는다.
-    df_price = stock.get_market_ohlcv(date, market=market)
-    change_map = df_price['등락률'].to_dict() if '등락률' in df_price.columns else {}
 
     name_map = {}
     for code in df.index:
@@ -174,51 +205,6 @@ def fetch_index_quote(date, code):
     }
 
 
-def fetch_treasury_yields(date):
-    """국고채 3년·10년 당일 수익률 + 전일대비 (KRX 장외 채권수익률).
-    bond.get_otc_treasury_yields(date) 는 '국고채 3년'/'국고채 10년' 인덱스에
-    '수익률','대비' 컬럼을 준다. ECOS는 16:30에 당일치가 없어 KRX를 1차로 쓴다."""
-    try:
-        df = bond.get_otc_treasury_yields(date)
-    except Exception as e:
-        print(f"  ⚠️ 국고채 조회 실패: {e}", file=sys.stderr)
-        return {}
-    out = {}
-    mapping = {"kr3y": "국고채 3년", "kr10y": "국고채 10년"}
-    for key, idx in mapping.items():
-        if idx in df.index:
-            try:
-                out[key] = {
-                    "value": round(float(df.loc[idx, "수익률"]), 3),
-                    "change_bp": round(float(df.loc[idx, "대비"]) * 100, 1),
-                    "tradeDate": date,
-                }
-            except (KeyError, ValueError):
-                pass
-    return out
-
-
-def fetch_usdkrw():
-    """원/달러 현재가 + 전일종가 (Yahoo USDKRW=X)."""
-    import urllib.request, json as _json
-    url = "https://query1.finance.yahoo.com/v8/finance/chart/USDKRW=X?interval=1d&range=5d"
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=15) as r:
-            data = _json.loads(r.read())
-        meta = data["chart"]["result"][0]["meta"]
-        price = float(meta["regularMarketPrice"])
-        prev = float(meta["chartPreviousClose"])
-        return {
-            "value": round(price, 2),
-            "change": round(price - prev, 2),   # 전일대비 원
-            "prevClose": round(prev, 2),
-        }
-    except Exception as e:
-        print(f"  ⚠️ 원/달러 조회 실패: {e}", file=sys.stderr)
-        return None
-
-
 def get_sector_changes(date, sector_codes):
     """전일 종가 대비 등락률 (KRX 표준)"""
     target = datetime.strptime(date, "%Y%m%d")
@@ -254,12 +240,15 @@ def get_sector_changes(date, sector_codes):
 
 
 def fetch_trading_value(date):
-    """코스피·코스닥 당일 거래대금 + 전일 대비. index_ohlcv 의 '거래대금'(원 단위) 사용.
-    전일 대비를 위해 date 이전 10일 범위로 받아 마지막 2개 행을 쓴다."""
+    """코스피·코스닥 당일 거래대금(index_ohlcv '거래대금', 원 단위)과 직전 거래일 날짜.
+
+    KRX 일별 기록의 전일 거래대금은 애프터마켓까지 합산된 최종치라 비교에 쓰지 않는다.
+    전일비는 apply_trading_value_change() 가 같은 기준의 이력과 비교해 채운다."""
     target = datetime.strptime(date, "%Y%m%d")
-    start_str = (target - timedelta(days=10)).strftime("%Y%m%d")
+    start_str = (target - timedelta(days=14)).strftime("%Y%m%d")
 
     out = {"tradeDate": date}
+    prev_date = None
     for key, code in INDEX_TICKERS.items():
         try:
             df = stock.get_index_ohlcv(start_str, date, code)
@@ -271,26 +260,42 @@ def fetch_trading_value(date):
                 print(f"    ⚠️ 거래대금 {key} 최신 {last_date} ≠ 대상 {date} — skip",
                       file=sys.stderr)
                 continue
-
-            value_raw = int(df["거래대금"].iloc[-1])           # 원 단위
-            value_jo = round(value_raw / 1e12, 2)              # 조원, 소수 2자리
-            prev_raw = None
-            change_pct = None
             if len(df) >= 2:
-                prev_raw = int(df["거래대금"].iloc[-2])
-                if prev_raw:
-                    change_pct = round((value_raw - prev_raw) / prev_raw * 100, 1)
-
+                prev_date = df.index[-2].strftime("%Y%m%d")
+            value_raw = int(df["거래대금"].iloc[-1])           # 원 단위
             out[key] = {
-                "value": value_jo,
+                "value": round(value_raw / 1e12, 2),           # 조원, 소수 2자리
                 "raw": value_raw,
-                "change_pct": change_pct,
-                "prevRaw": prev_raw,
+                "change_pct": None,
+                "prevRaw": None,
             }
         except Exception as e:
             # 개별 시장 실패는 그 시장만 생략 (전체 중단 금지)
             print(f"    ⚠️ 거래대금 {key} 조회 실패: {e}", file=sys.stderr)
-    return out
+    return out, prev_date
+
+
+def apply_trading_value_change(tv, basis, prev_date, history):
+    """거래대금 전일비를 같은 기준(정규장 스냅샷)의 직전 거래일 값과 비교해 채운다.
+    비교할 값이 없으면 change_pct 는 null 로 두고 changeNote 에 이유를 쓴다."""
+    prev = next((d for d in history.get("days", []) if d["date"] == prev_date), None)
+    for key in INDEX_TICKERS:
+        entry = tv.get(key)
+        if not entry:
+            continue
+        entry.update(change_pct=None, prevRaw=None, prevDate=prev_date, prevBasis=None)
+        entry.pop("changeNote", None)
+        prev_raw = ((prev or {}).get("tradingValue") or {}).get(key)
+        if basis != BASIS_REGULAR:
+            entry["changeNote"] = f"당일 값이 정규장 기준이 아님({basis}) — 전일비 계산 안 함"
+        elif not prev_raw:
+            entry["changeNote"] = f"직전 거래일({prev_date}) 정규장 기준 거래대금 이력 없음"
+        else:
+            entry["change_pct"] = round((entry["raw"] - prev_raw) / prev_raw * 100, 1)
+            entry["prevRaw"] = prev_raw
+            entry["prevBasis"] = prev["basis"]
+            if prev.get("source") == "git_backfill":
+                entry["changeNote"] = f"전일값은 git 기록에서 가져온 {prev['snapshotAt'][11:16]} 커밋 값"
 
 
 def fetch_market_breadth(date):
@@ -313,179 +318,482 @@ def fetch_market_breadth(date):
     return out
 
 
-def main():
-    date = TARGET_DATE
-    print(f"▶ {date} 데이터 수집 시작")
+def tick_size(price):
+    """KRX 호가 단위."""
+    for limit, tick in ((2_000, 1), (5_000, 5), (20_000, 10), (50_000, 50),
+                        (200_000, 100), (500_000, 500)):
+        if price < limit:
+            return tick
+    return 1_000
 
-    # ── 시장 전체 매매동향 ──
-    print(f"  [1/6] KOSPI 매매동향...")
-    kospi_sell, kospi_buy, kospi_net = fetch_market_flow(date, "KOSPI")
 
-    print(f"  [2/6] KOSDAQ 매매동향...")
-    kosdaq_sell, kosdaq_buy, kosdaq_net = fetch_market_flow(date, "KOSDAQ")
+def change_from_pct(close, pct):
+    """종가와 등락률(소수 2자리)로 전일 대비(원)를 되돌린다. 전일 종가는 호가 단위로 맞춘다."""
+    if not pct or pct <= -100:
+        return 0
+    prev = close / (1 + pct / 100)
+    tick = tick_size(prev)
+    return int(close - round(prev / tick) * tick)
 
-    # 데이터가 비어있는 경우: "휴장일이라 없음"(정상) 과 "고장나서 없음"(실패) 구분.
-    #   - nearest == date  → 대상일이 실제 영업일인데 데이터가 없음 = 고장 → 실패(exit 1)
-    #   - nearest != date  → 대상일이 휴장일 = 정상 → exit 0
-    #   - 판정 함수가 예외/비정상 값을 주면 → KRX 접근 문제로 간주 = 실패(exit 1)
-    if kospi_sell.empty:
-        try:
-            nearest = stock.get_nearest_business_day_in_a_week(date)
-        except Exception as e:
-            print(f"❌ {date} 데이터 없음 — 영업일 판정 함수 예외({e}). "
-                  f"KRX 접근/로그인 확인 필요", file=sys.stderr)
-            sys.exit(1)
 
-        # 판정 함수가 정상적인 날짜 문자열(YYYYMMDD)을 주지 못하면 = 판정 불가 → 실패
-        if not isinstance(nearest, str) or len(nearest) != 8 or not nearest.isdigit():
-            print(f"❌ {date} 데이터 없음 — 영업일 판정 결과 비정상(nearest={nearest!r}). "
-                  f"KRX 접근/로그인 확인 필요", file=sys.stderr)
-            sys.exit(1)
+def fetch_prices(date, market):
+    """전 종목 시세. {코드: [종가, 전일 대비, 등락률, 시가, 고가, 저가, 거래량, 시장]}"""
+    df = stock.get_market_ohlcv(date, market=market)
+    if df is None or df.empty or '등락률' not in df.columns:
+        return {}
+    out = {}
+    for code, row in df.iterrows():
+        close, pct = int(row['종가']), round(float(row['등락률']), 2)
+        if close <= 0:
+            continue
+        out[str(code)] = [close, change_from_pct(close, pct), pct, int(row['시가']),
+                          int(row['고가']), int(row['저가']), int(row['거래량']), market]
+    return out
 
-        if nearest == date:
-            print(f"❌ {date}는 영업일인데 데이터가 비어있음 — "
-                  f"KRX 접근/로그인 확인 필요", file=sys.stderr)
-            sys.exit(1)
 
-        print(f"ℹ️ {date} 휴장일 — 정상 종료")
-        sys.exit(0)
+# ───────────────────────────────────────────
+# 수집 단위
+# ───────────────────────────────────────────
 
-    # ── 종목 TOP10 ──
-    print(f"  [3/6] KOSPI 종목 TOP10...")
-    kospi_top = {
-        "외국인": get_top_stocks(date, "KOSPI", "외국인"),
-        "기관": get_top_stocks(date, "KOSPI", "기관합계"),
-        "개인": get_top_stocks(date, "KOSPI", "개인"),
-    }
+FLOW_INVESTORS = ['은행', '금융투자', '보험', '투신', '사모', '기타금융',
+                  '연기금', '기관합계', '외국인', '개인', '기타법인']
 
-    print(f"  [4/6] KOSDAQ 종목 TOP10...")
-    kosdaq_top = {
-        "외국인": get_top_stocks(date, "KOSDAQ", "외국인"),
-        "기관": get_top_stocks(date, "KOSDAQ", "기관합계"),
-        "개인": get_top_stocks(date, "KOSDAQ", "개인"),
-    }
 
-    # ── 업종 등락률 ──
-    print(f"  [5/6] KOSPI 업종 ({len(KOSPI_SECTOR_CODES)}개)...")
-    kospi_sectors = get_sector_changes(date, KOSPI_SECTOR_CODES)
+def collect_flows(date):
+    """시장별 투자자 수급(억원). 아직 자료가 없으면 None."""
+    out = {}
+    for key, market in (("kospi", "KOSPI"), ("kosdaq", "KOSDAQ")):
+        sell, buy, net = fetch_market_flow(date, market)
+        if sell.empty:
+            return None
+        out[key] = {}
+        for inv in FLOW_INVESTORS:
+            row = (get_institution_total(sell, buy, net) if inv == '기관합계'
+                   else get_investor_data(sell, buy, net, inv))
+            if row:
+                out[key][inv] = row
+    return out
 
-    print(f"  [6/6] KOSDAQ 업종 ({len(KOSDAQ_SECTOR_CODES)}개)...")
-    kosdaq_sectors = get_sector_changes(date, KOSDAQ_SECTOR_CODES)
 
-    # ── 데이터 정리 ──
-    investors = ['은행', '금융투자', '보험', '투신', '사모', '기타금융',
-                 '연기금', '기관합계', '외국인', '개인', '기타법인']
-
-    json_data = {
-        "date": date,
-        "unit": "억원",
-        "kospi": {},
-        "kosdaq": {},
-        "top": {
-            "kospi": kospi_top,
-            "kosdaq": kosdaq_top,
-        },
-        "sectors": {
-            "kospi": kospi_sectors,
-            "kosdaq": kosdaq_sectors,
-        },
-    }
-
-    for inv in investors:
-        if inv == '기관합계':
-            k = get_institution_total(kospi_sell, kospi_buy, kospi_net)
-            q = get_institution_total(kosdaq_sell, kosdaq_buy, kosdaq_net)
-        else:
-            k = get_investor_data(kospi_sell, kospi_buy, kospi_net, inv)
-            q = get_investor_data(kosdaq_sell, kosdaq_buy, kosdaq_net, inv)
-
-        if k:
-            json_data["kospi"][inv] = k
-        if q:
-            json_data["kosdaq"][inv] = q
-
-    # ── JSON 저장 ──
-    json_dir = os.path.join(DASHBOARD_PATH, "public", "data")
-    os.makedirs(json_dir, exist_ok=True)
-    json_filepath = os.path.join(json_dir, "market-flow.json")
-    with open(json_filepath, "w", encoding="utf-8") as f:
-        json.dump(json_data, f, ensure_ascii=False, indent=2)
-
-    print(f"✅ JSON 저장: {json_filepath}")
-    print(f"   KOSPI 업종: {len(kospi_sectors)}개")
-    print(f"   KOSDAQ 업종: {len(kosdaq_sectors)}개")
-
-    # ── 코스피·코스닥 본 지수 (KRX 공식 종가) ──
-    # 별도 파일 public/data/index-kr.json 으로 저장. 대시보드가 이 파일을 읽어
-    # 코스피·코스닥 카드의 값/등락률을 Yahoo 대신 KRX 공식치로 표시한다.
-    print(f"  [지수] 코스피·코스닥 종가 수집...")
-    index_data = {
-        "date": date,
-        "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-    }
+def collect_tables(date):
+    """지수·거래대금·상승하락·종목 TOP10·업종·전 종목 시세."""
+    print("  지수·거래대금·상승하락...")
+    data = {"index": {}}
     for key, code in INDEX_TICKERS.items():
         try:
             q = fetch_index_quote(date, code)
             if q:
-                index_data[key] = q
+                data["index"][key] = q
                 print(f"    {key}: {q['value']} ({q['change_pct']:+.2f}%) "
                       f"[전일 {q['prevClose']}, {q['tradeDate']}]")
             else:
                 print(f"    ⚠️ {key} 지수 데이터 부족 — skip", file=sys.stderr)
         except Exception as e:
             print(f"    ⚠️ {key} 지수 조회 실패: {e}", file=sys.stderr)
+    data["tradingValue"], data["prevDate"] = fetch_trading_value(date)
+    data["breadth"] = fetch_market_breadth(date)
 
-    # ── 국고채 3년·10년 당일 수익률 (KRX 장외) — 있으면 추가 ──
-    treasury = fetch_treasury_yields(date)
-    for key in ("kr3y", "kr10y"):
-        if key in treasury:
-            index_data[key] = treasury[key]
-    print(f"    국고채3년: {treasury.get('kr3y')}")
-    print(f"    국고채10년: {treasury.get('kr10y')}")
+    print("  전 종목 시세·종목 TOP10...")
+    data["prices"], data["top"] = {}, {}
+    for key, market in (("kospi", "KOSPI"), ("kosdaq", "KOSDAQ")):
+        prices = fetch_prices(date, market)
+        data["prices"].update(prices)
+        change_map = {code: row[2] for code, row in prices.items()}
+        data["top"][key] = {
+            "외국인": get_top_stocks(date, market, "외국인", change_map),
+            "기관": get_top_stocks(date, market, "기관합계", change_map),
+            "개인": get_top_stocks(date, market, "개인", change_map),
+        }
 
-    # ── 원/달러 환율 (Yahoo USDKRW=X) — 있으면 추가 ──
-    fx = fetch_usdkrw()
-    if fx:
-        index_data["usdkrw"] = fx
-    print(f"    원/달러: {fx}")
+    print(f"  업종({len(KOSPI_SECTOR_CODES) + len(KOSDAQ_SECTOR_CODES)}개)...")
+    data["sectors"] = {
+        "kospi": get_sector_changes(date, KOSPI_SECTOR_CODES),
+        "kosdaq": get_sector_changes(date, KOSDAQ_SECTOR_CODES),
+    }
+    return data
 
-    # ── 거래대금 (index_ohlcv '거래대금') — 있으면 추가 ──
-    # 국고채·원달러와 동일 취급: 실패해도 본 저장 로직/exit code 에 영향 없음.
+
+def index_closes(date):
+    """지수 종가만 다시 받는다 — 수집하는 동안 값이 바뀌지 않았는지 확인용."""
+    out = {}
+    for key, code in INDEX_TICKERS.items():
+        q = fetch_index_quote(date, code)
+        out[key] = q["value"] if q else None
+    return out
+
+
+def ensure_business_day(date):
+    """수급이 비었을 때 "휴장일이라 없음"(정상)과 "고장나서 없음"(실패)을 구분한다."""
     try:
-        tv = fetch_trading_value(date)
-        if tv.get("kospi") or tv.get("kosdaq"):
-            index_data["tradingValue"] = tv
-            print(f"    거래대금: 코스피 {tv.get('kospi', {}).get('value')}조 "
-                  f"/ 코스닥 {tv.get('kosdaq', {}).get('value')}조")
+        nearest = stock.get_nearest_business_day_in_a_week(date)
     except Exception as e:
-        print(f"    ⚠️ 거래대금 수집 실패(무시): {e}", file=sys.stderr)
+        raise CollectError(f"{date} 데이터 없음 — 영업일 판정 함수 예외({e}). "
+                           "KRX 접근/로그인 확인 필요")
+    if not isinstance(nearest, str) or len(nearest) != 8 or not nearest.isdigit():
+        raise CollectError(f"{date} 데이터 없음 — 영업일 판정 결과 비정상(nearest={nearest!r}). "
+                           "KRX 접근/로그인 확인 필요")
+    if nearest != date:
+        raise Holiday(date)
 
-    # ── 상승/하락 종목 수 (get_market_price_change '등락률') — 있으면 추가 ──
+
+# ───────────────────────────────────────────
+# 정규장 스냅샷
+# ───────────────────────────────────────────
+
+def flow_diff(a, b):
+    """두 수급 자료의 최대 차이(억원). 항목 구성이 다르면 무한대."""
+    worst = 0.0
+    for market in ("kospi", "kosdaq"):
+        if a[market].keys() != b[market].keys():
+            return float("inf")
+        for inv, row in a[market].items():
+            for side, value in row.items():
+                worst = max(worst, abs(value - b[market][inv][side]))
+    return round(worst, 1)
+
+
+def find_gaps(date, flows, data):
+    """정규장 스냅샷으로 저장하기에 모자란 항목 목록."""
+    iso = f"{date[:4]}-{date[4:6]}-{date[6:]}"
+    gaps = []
+    for m in ("kospi", "kosdaq"):
+        if not all(inv in flows[m] for inv in ("외국인", "기관합계", "개인")) \
+                or sum(row["sell"] for row in flows[m].values()) <= 0:
+            gaps.append(f"{m} 수급")
+        if data["index"].get(m, {}).get("tradeDate") != iso:
+            gaps.append(f"{m} 지수")
+        if not data["tradingValue"].get(m, {}).get("raw"):
+            gaps.append(f"{m} 거래대금")
+        if not data["breadth"].get(m, {}).get("total"):
+            gaps.append(f"{m} 상승하락")
+        if not data["sectors"][m]:
+            gaps.append(f"{m} 업종")
+        if not any(row[7] == m.upper() for row in data["prices"].values()):
+            gaps.append(f"{m} 종목 시세")
+        for inv, top in data["top"][m].items():
+            if not top["buy"] or not top["sell"]:
+                gaps.append(f"{m} {inv} TOP10")
+    return gaps
+
+
+def try_collect(label, fn, *args):
+    """수집이 예외나 빈 값으로 끝나면 다시 로그인하고 None 을 돌려준다. 재시도는 부르는 쪽에서 한다."""
     try:
-        br = fetch_market_breadth(date)
-        if br.get("kospi") or br.get("kosdaq"):
-            index_data["breadth"] = br
-            bk = br.get("kospi", {})
-            bq = br.get("kosdaq", {})
-            print(f"    상승하락: 코스피 {bk.get('up')}/{bk.get('down')}/{bk.get('flat')} "
-                  f"/ 코스닥 {bq.get('up')}/{bq.get('down')}/{bq.get('flat')}")
+        result = fn(*args)
     except Exception as e:
-        print(f"    ⚠️ 상승하락 수집 실패(무시): {e}", file=sys.stderr)
+        print(f"  ⚠️ {label} 수집 실패: {type(e).__name__}: {e}", file=sys.stderr)
+        result = None
+    if result is None:
+        relogin()
+    return result
 
-    # 둘 중 하나라도 받았을 때만 파일을 갱신 (둘 다 실패 시 기존 파일 보존)
-    if "kospi" in index_data or "kosdaq" in index_data:
-        index_filepath = os.path.join(json_dir, "index-kr.json")
-        with open(index_filepath, "w", encoding="utf-8") as f:
-            json.dump(index_data, f, ensure_ascii=False, indent=2)
-        print(f"✅ 지수 JSON 저장: {index_filepath}")
+
+def collect_snapshot(date, clock, sched, probe):
+    """정규장 스냅샷. 마감 시각까지 끝내지 못하면 CollectError.
+
+    1) snapshotStart 부터 수급 합계를 1분 간격으로 받아 공표가 끝났는지 본다.
+    2) priceReady 부터 시세 계열을 받는다. KRX 시세는 20분 지연이라 그 전에는
+       15:30 종가가 아니라 종가 단일가 진행 중의 값이 나온다.
+    3) 수급과 지수를 다시 받아 값이 그대로인지 확인한다. 다르면 2)부터 되풀이한다.
+    """
+    deadline = sched.snapshot_deadline
+    gap = timedelta(seconds=sched.flow_recheck_seconds)
+    started = clock.now()
+
+    flows = None
+    while True:
+        latest = try_collect("수급", collect_flows, date)
+        latest_at = clock.now()
+        if latest is None:
+            try:
+                ensure_business_day(date)
+            except CollectError as e:
+                print(f"  ⚠️ {e}", file=sys.stderr)
+        elif flows is not None:
+            print(f"  수급 재확인 {latest_at:%H:%M:%S} — 최대 차이 {flow_diff(flows, latest)}억원")
+        flows, flows_at = latest, latest_at
+        if flows is not None and clock.now() + gap > sched.price_ready:
+            break
+        if clock.now() + gap > deadline:
+            raise CollectError(f"{deadline:%H:%M} 까지 수급 자료가 나오지 않음")
+        probe.check(clock)
+        clock.sleep_until(latest_at + gap)
+
+    clock.sleep_until(sched.price_ready)
+    checks = 0
+    while True:
+        round_started = clock.now()
+        data = try_collect("시세", collect_tables, date)
+        clock.sleep_until(flows_at + gap)
+        latest = try_collect("수급", collect_flows, date)
+        latest_at = clock.now()
+        closes = try_collect("지수", index_closes, date)
+        ended = clock.now()
+        checks += 1
+        if ended > deadline:
+            raise CollectError(f"{deadline:%H:%M} 까지 수집을 끝내지 못함({ended:%H:%M:%S})")
+
+        diff = flow_diff(flows, latest) if latest else float("inf")
+        if latest and data:
+            gaps = find_gaps(date, latest, data)
+            if closes != {k: data["index"].get(k, {}).get("value") for k in INDEX_TICKERS}:
+                gaps.append("지수 값이 수집 중에 바뀜")
+        else:
+            gaps = ["수급" if data else "시세"]
+        print(f"  확인 {checks}회차 {ended:%H:%M:%S} — 수급 최대 차이 {diff}억원, "
+              f"모자란 항목 {gaps or '없음'}")
+
+        last_round = ended + (ended - round_started) > deadline
+        # 장후 시간외 종가매매(~16:00) 때문에 조금씩 움직일 수 있어, 더 받을 시간이 없으면
+        # 허용 오차 안에서 저장하고 그 사실을 snapshotCheck 에 남긴다.
+        if not gaps and (diff == 0 or (last_round and diff <= sched.flow_tolerance_eok)):
+            data["flows"] = latest
+            data["check"] = {"rounds": checks, "flowIdentical": diff == 0, "flowMaxDiff": diff}
+            return data, started, ended
+        if last_round:
+            raise CollectError(f"{deadline:%H:%M} 전에 값이 확정되지 않음 — "
+                               f"수급 차이 {diff}억원, 모자란 항목 {gaps or '없음'}")
+        if latest:
+            flows, flows_at = latest, latest_at
+
+
+def collect_once(date, clock):
+    """비상용·force 수집. 한 번만 받는다."""
+    started = clock.now()
+    flows = try_collect("수급", collect_flows, date) or try_collect("수급", collect_flows, date)
+    if flows is None:
+        ensure_business_day(date)
+        raise CollectError(f"{date}는 영업일인데 데이터가 비어있음 — KRX 접근/로그인 확인 필요")
+    data = collect_tables(date)
+    data["flows"] = flows
+    if not data["index"]:
+        # 영업일인데 지수를 둘 다 못 받은 것은 KRX 접근 이상 신호 — 기존 파일을 두고 실패로 끝낸다.
+        raise CollectError("코스피·코스닥 지수 둘 다 실패 — KRX 접근 확인 필요")
+    return data, started, clock.now()
+
+
+# ───────────────────────────────────────────
+# 저장
+# ───────────────────────────────────────────
+
+def read_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+
+def write_json(path, data):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    print(f"✅ 저장: {path}")
+
+
+def write_rows_json(path, data, rows_key):
+    """rows_key 아래를 한 줄에 하나씩 쓴다 — 파일 크기와 git 차이를 줄이려는 것."""
+    rest = {k: v for k, v in data.items() if k != rows_key}
+    head = json.dumps(rest, ensure_ascii=False, indent=2).rstrip("}").rstrip()
+    rows = data[rows_key]
+    dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    if isinstance(rows, dict):
+        body, (left, right) = [f"{dump(k)}:{dump(v)}" for k, v in rows.items()], "{}"
     else:
-        # 여기까지 왔다는 것은 market-flow 데이터가 있었다(=영업일)는 뜻.
-        # 영업일인데 코스피·코스닥 지수를 둘 다 못 받은 것은 KRX 접근 이상 신호이므로
-        # 조용히 넘기지 않는다. 이미 저장된 market-flow.json 은 그대로 살리고,
-        # 워크플로우가 실패(빨간색)로 끝나도록 마지막에 종료 코드 1로 나간다.
-        print("❌ 코스피·코스닥 지수 둘 다 실패 — index-kr.json 갱신 안 함. "
-              "영업일인데 지수 미수집 = KRX 접근 확인 필요 "
-              "(market-flow.json 은 저장됨)", file=sys.stderr)
+        body, (left, right) = [dump(v) for v in rows], "[]"
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(f'{head},\n  "{rows_key}": {left}\n' + ",\n".join(body) + f"\n{right}\n}}\n")
+    print(f"✅ 저장: {path} ({os.path.getsize(path) / 1024:.0f}KB)")
+
+
+def utc_stamp(clock):
+    return clock.now().astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def today_basis(out_dir, date):
+    """오늘 자 마감 파일의 basis. 두 파일이 모두 오늘 자이고 기준이 같을 때만 인정한다."""
+    bases = set()
+    for name in ("market-flow.json", "index-kr.json"):
+        data = read_json(os.path.join(out_dir, name))
+        bases.add(data.get("basis") if data.get("date") == date else None)
+    return bases.pop() if len(bases) == 1 else None
+
+
+def save_close(out_dir, date, basis, data, started, ended, clock, sched):
+    """마감 파일 저장. 이력과 종가 파일은 정규장 스냅샷일 때만 쓴다."""
+    meta = {
+        "basis": basis,
+        "snapshotAt": started.isoformat(timespec="seconds"),
+        "snapshotEndAt": ended.isoformat(timespec="seconds"),
+        "basisNote": BASIS_NOTES[basis].replace("15:30", f"{sched.market_close:%H:%M}"),
+    }
+    history_path = os.path.join(out_dir, "kr-close-history.json")
+    history = read_json(history_path)
+
+    flow_file = {"date": date, **meta, "unit": "억원", **data["flows"],
+                 "top": data["top"], "sectors": data["sectors"]}
+    if "check" in data:
+        flow_file["snapshotCheck"] = data["check"]
+
+    index_path = os.path.join(out_dir, "index-kr.json")
+    index_file = {"date": date, "updatedAt": utc_stamp(clock), **meta, **data["index"]}
+    earlier = read_json(index_path)
+    if earlier.get("date") == date:
+        index_file.update({k: earlier[k] for k in kr_rates.FIELDS if k in earlier})
+    try:
+        kr_rates.refresh_rates(index_file, date, clock.now(), sched)
+    except Exception as e:
+        # 금리·환율은 나중에 다시 갱신된다. 여기서 실패해도 마감 파일은 저장한다.
+        print(f"  ⚠️ 금리·환율 갱신 실패: {type(e).__name__}: {e}", file=sys.stderr)
+    tv = data["tradingValue"]
+    if tv.get("kospi") or tv.get("kosdaq"):
+        apply_trading_value_change(tv, basis, data["prevDate"], history)
+        index_file["tradingValue"] = tv
+        print(f"    거래대금: {tv}")
+    if data["breadth"].get("kospi") or data["breadth"].get("kosdaq"):
+        index_file["breadth"] = data["breadth"]
+
+    os.makedirs(out_dir, exist_ok=True)
+    write_json(os.path.join(out_dir, "market-flow.json"), flow_file)
+    write_json(index_path, index_file)
+    if basis != BASIS_REGULAR:
+        return
+
+    write_rows_json(os.path.join(out_dir, "kr-close-prices.json"), {
+        "date": date,
+        **meta,
+        "closeAt": sched.market_close.isoformat(timespec="seconds"),
+        "source": "KRX 전종목시세",
+        "columns": ["close", "change", "changePct", "open", "high", "low", "volume", "market"],
+        "count": len(data["prices"]),
+        "stocks": data["prices"],
+    }, "stocks")
+
+    days = [d for d in history.get("days", []) if d["date"] != date]
+    days.append({
+        "date": date,
+        "basis": basis,
+        "source": "snapshot",
+        "snapshotAt": meta["snapshotAt"],
+        "tradingValue": {k: tv[k]["raw"] for k in INDEX_TICKERS},
+        "flows": {m: {inv: row["net"] for inv, row in data["flows"][m].items()}
+                  for m in ("kospi", "kosdaq")},
+    })
+    write_rows_json(history_path, {
+        "note": "정규장 기준 일별 거래대금(원)·투자자별 순매수(억원). 거래대금 전일비 계산용. "
+                "git_backfill 은 2026-12-14 이전 16:06 무렵 커밋에서 가져온 거래대금이며 수급은 비워 둠",
+        "days": sorted(days, key=lambda d: d["date"])[-HISTORY_DAYS:],
+    }, "days")
+
+
+def update_rates(out_dir, date, clock, sched):
+    """금리·환율만 갱신한다. 정규장 스냅샷 필드는 건드리지 않는다."""
+    path = os.path.join(out_dir, "index-kr.json")
+    index_file = read_json(path)
+    if index_file.get("date") != date:
+        print("ℹ️ index-kr.json 이 오늘 자가 아님 — 금리·환율 갱신 안 함")
+        return None
+    if kr_rates.refresh_rates(index_file, date, clock.now(), sched):
+        index_file["updatedAt"] = utc_stamp(clock)
+        write_json(path, index_file)
+    return index_file
+
+
+# ───────────────────────────────────────────
+# 실행
+# ───────────────────────────────────────────
+
+def pull_remote(clock):
+    """다른 실행이 올린 스냅샷을 놓치지 않도록 판정 직전에 원격 상태를 받는다."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    for attempt in range(1, 4):
+        r = subprocess.run(["git", "pull", "--ff-only", "origin", "main"],
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            return
+        print(f"  ⚠️ git pull 실패 {attempt}/3: {r.stderr.strip()[-200:]}", file=sys.stderr)
+        clock.sleep(5)
+    raise CollectError("git pull 실패 — 오늘 스냅샷이 있는지 확인할 수 없어 중단")
+
+
+def run(clock, out_dir, force=False, pull=pull_remote):
+    pull(clock)
+    now = clock.now()
+    sched = load_schedule(now)
+    date = now.strftime("%Y%m%d")
+    action, reason = decide(now, sched, today_basis(out_dir, date), force)
+    print(f"▶ {now:%Y-%m-%d %H:%M:%S} KST — {action}: {reason}")
+
+    probe = Top10Probe(date, lambda *args: stock.get_market_net_purchases_of_equities(*args))
+    if action == WAIT:
+        clock.sleep_until(sched.snapshot_start - PROBE_LEAD)
+        try:
+            connect_krx()
+        except Exception as e:
+            print(f"  ⚠️ KRX 로그인 실패(수집 때 다시 시도): {type(e).__name__}", file=sys.stderr)
+        probe.watch(clock, sched.snapshot_start)
+        clock.sleep_until(sched.snapshot_start)
+        pull(clock)
+        action, reason = decide(clock.now(), sched, today_basis(out_dir, date), force)
+        print(f"▶ {clock.now():%H:%M:%S} KST — {action}: {reason}")
+
+    if action in (SNAPSHOT, MIXED, FORCED):
+        connect_krx()
+    if action == SNAPSHOT:
+        try:
+            result = collect_snapshot(date, clock, sched, probe)
+        except CollectError:
+            # 진단: TOP10 이 늦어서 실패했다면 언제 나오는지 조금 더 지켜본다(16:05 실행 전까지).
+            probe.watch(clock, sched.snapshot_deadline + PROBE_AFTER)
+            raise
+        save_close(out_dir, date, BASIS_REGULAR, *result, clock, sched)
+    elif action in (MIXED, FORCED):
+        basis = BASIS_MIXED if action == MIXED else BASIS_FORCED
+        print(f"::warning::{BASIS_NOTES[basis]}")
+        save_close(out_dir, date, basis, *collect_once(date, clock), clock, sched)
+    elif action == RATES:
+        update_rates(out_dir, date, clock, sched)
+    return action
+
+
+def poll_yields(clock, out_dir):
+    """국고채 오후 최종호가가 나올 때까지 1분 간격으로 확인한다(ratesPollFrom~ratesPollUntil)."""
+    sched = load_schedule(clock.now())
+    date = clock.now().strftime("%Y%m%d")
+    if clock.now().weekday() >= 5 \
+            or not sched.rates_poll_from <= clock.now() < sched.rates_poll_until:
+        print("ℹ️ 국고채 오후값 대기 시간대가 아님")
+        return
+    while True:
+        index_file = update_rates(out_dir, date, clock, sched)
+        if index_file is None:
+            return
+        if kr_rates.yields_final(index_file, date):
+            print(f"✅ {clock.now():%H:%M:%S} 국고채 오후 최종호가 확인")
+            return
+        if clock.now() + timedelta(seconds=60) > sched.rates_poll_until:
+            print(f"::warning::{sched.rates_poll_until:%H:%M} 까지 국고채 오후값을 확인하지 못함")
+            return
+        clock.sleep(60)
+
+
+def main():
+    if not os.environ.get("KRX_ID") or not os.environ.get("KRX_PW"):
+        sys.exit("❌ KRX_ID 또는 KRX_PW 환경변수가 없습니다")
+    fake_now, out_dir = os.environ.get("KST_NOW"), os.environ.get("OUTPUT_DIR")
+    if fake_now and not out_dir:
+        sys.exit("❌ KST_NOW 는 OUTPUT_DIR 와 함께만 쓸 수 있습니다(실제 파일 보호)")
+    clock = Clock(fake_now)
+    out_dir = out_dir or os.path.join(os.getcwd(), "public", "data")
+    try:
+        if "--poll-yields" in sys.argv[1:]:
+            poll_yields(clock, out_dir)
+        else:
+            run(clock, out_dir, force=os.environ.get("FORCE", "").lower() == "true")
+    except Holiday as e:
+        print(f"ℹ️ {e} 휴장일 — 정상 종료")
+    except CollectError as e:
+        print(f"::error::{e}")
         sys.exit(1)
 
 

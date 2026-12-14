@@ -30,7 +30,11 @@ interface FredResponse {
   observations: FredObservation[];
 }
 
-export async function fetchFredYield(seriesId: string): Promise<YieldQuote> {
+// noStore: 만료된 캐시가 먼저 나가는 것을 막는다(/api/quote 용). yahoo.ts fetchQuote 와 같은 뜻.
+export async function fetchFredYield(
+  seriesId: string,
+  options: { noStore?: boolean } = {}
+): Promise<YieldQuote> {
   const apiKey = process.env.FRED_API_KEY;
 
   if (!apiKey) {
@@ -50,7 +54,7 @@ export async function fetchFredYield(seriesId: string): Promise<YieldQuote> {
 
   const res = await fetch(url, {
     // 일봉 데이터라 자주 갱신 필요 없음. 1시간 캐시.
-    next: { revalidate: 3600 },
+    ...(options.noStore ? { cache: "no-store" as const } : { next: { revalidate: 3600 } }),
   });
 
   if (!res.ok) {
@@ -201,7 +205,7 @@ export async function fetchFredSeries(
     `&sort_order=asc`;
 
   const res = await fetch(url, {
-    next: { revalidate: 3600 },
+    cache: "no-store", // 만료된 캐시가 먼저 나가는 것을 막는다(/api/chart 전용)
   });
 
   if (!res.ok) {
