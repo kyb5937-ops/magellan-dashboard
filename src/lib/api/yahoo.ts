@@ -52,6 +52,22 @@ function normalizeSymbol(input: string): string {
   return trimmed;
 }
 
+// 코스닥 종목을 .KS 로 물으면 절반쯤은 404 대신 몇 년 전에 멈춘 시세가 정상 응답으로 온다
+// (2026-12-14 표본 200종목 중 89종목, 마지막 시세 2024-07). 이런 응답이면 .KQ 를 먼저 쓴다.
+// 오래 거래정지된 코스피 종목도 걸리지만, 그때는 .KQ 가 없어 원래 응답을 그대로 쓴다.
+const DEAD_LISTING_SECONDS = 30 * 24 * 3600;
+
+function isDeadKsListing(
+  symbol: string,
+  meta: { regularMarketTime?: number } | undefined
+): boolean {
+  return (
+    symbol.endsWith(".KS") &&
+    typeof meta?.regularMarketTime === "number" &&
+    Date.now() / 1000 - meta.regularMarketTime > DEAD_LISTING_SECONDS
+  );
+}
+
 // 현재가·요약 정보 가져오기
 // noStore: Next 캐시를 쓰지 않는다. revalidate 캐시는 만료된 값을 먼저 돌려주고 뒤에서 갱신하므로,
 //   한동안 조회가 없던 종목은 첫 응답에 며칠 전 시세가 나온다.
@@ -89,6 +105,11 @@ export async function fetchQuote(
       return fetchQuote(symbol.replace(".KS", ".KQ"), options);
     }
     throw new Error(`종목을 찾을 수 없습니다: ${input}`);
+  }
+
+  if (isDeadKsListing(symbol, result.meta)) {
+    const kosdaq = await fetchQuote(symbol.replace(".KS", ".KQ"), options).catch(() => null);
+    if (kosdaq) return kosdaq;
   }
 
   const meta = result.meta;
@@ -270,6 +291,11 @@ export async function fetchChart(
       return fetchChart(symbol.replace(".KS", ".KQ"), range);
     }
     throw new Error(`차트 데이터 없음: ${input}`);
+  }
+
+  if (isDeadKsListing(symbol, result.meta)) {
+    const kosdaq = await fetchChart(symbol.replace(".KS", ".KQ"), range).catch(() => null);
+    if (kosdaq?.timestamps.length) return kosdaq;
   }
 
   const timestamps: number[] = result.timestamp ?? [];
