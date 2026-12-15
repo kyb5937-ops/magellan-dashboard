@@ -1,7 +1,7 @@
 {
-  "weekStart": "2026-12-12",
-  "weekEnd": "2026-12-28",
-  "lastUpdated": "2026-12-14",
+  "weekStart": "2026-12-13",
+  "weekEnd": "2026-12-29",
+  "lastUpdated": "2026-12-15",
   "events": [
     {
       "date": "2026-12-15",
@@ -13,11 +13,11 @@
       "marketCapRank": 14,
       "quarter": "26Q3",
       "epsForecast": "$1.89",
-      "epsActual": null,
+      "epsActual": "$2.04",
       "epsPreviousYoY": "$2.26",
-      "revenueForecast": "$21.32B",
+      "revenueForecast": "$23.36B",
       "revenueActual": null,
-      "surprise": null
+      "surprise": "+8.0%"
     },
     {
       "date": "2026-12-17",
