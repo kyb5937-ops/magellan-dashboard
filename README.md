@@ -77,13 +77,14 @@ KRX 애프터마켓(16:00~20:00) 때문에 16시 이후 시세·수급에는 정
 | `market-flow.json` | 투자자별 수급·종목 TOP10·업종 | 정규장 스냅샷 |
 | `index-kr.json` | 지수·거래대금·상승하락 / 국고채·원달러 | 정규장 스냅샷 / 따로 여러 번 |
 | `kr-close-prices.json` | 전 종목 정규장 종가 (`/api/quote` 가 사용) | 정규장 스냅샷 |
-| `kr-close-history.json` | 일별 거래대금·수급 합계, 최근 60거래일 | 정규장 스냅샷 |
+| `kr-close-history.json` | 일별 거래대금·수급 합계, 최근 60거래일 | 정규장 스냅샷. 비상용 저장이면 16:20 전에 받은 거래대금만 |
 
 **기준 표시 필드**
 
 - `basis` — `regular_session`(정규장) / `after_market_mixed`(스냅샷 실패 시 비상용) / `intraday_forced`(수동 force)
 - `snapshotAt`·`snapshotEndAt` — 수집 시작·끝. `updatedAt` 은 파일을 마지막으로 쓴 시각이라 금리·환율만 갱신해도 바뀐다
 - `tradingValue.*.change_pct` — 직전 거래일의 정규장 값과 비교. 비교할 값이 없으면 `null` 이고 이유는 `changeNote`
+- `tradingValue.basis` — 거래대금만의 기준. 파일의 `basis` 가 `after_market_mixed` 여도 16:20 전에 받은 거래대금은 `regular_session` 이고 전일비도 계산한다(KRX 시세 20분 지연)
 - `kr3y`·`kr10y` 의 `session` — 금융투자협회 최종호가 `오후` / `오전` / `unknown`
 - `usdkrw.basis` — `seoul_close_1530`(서울 15:30 종가) / `yahoo_live`(15:30 종가가 아님)
 
@@ -102,7 +103,7 @@ KRX 애프터마켓(16:00~20:00) 때문에 16시 이후 시세·수급에는 정
 - 시각은 `.github/config/kr_market_schedule.json` 에서 바꾼다. 수능일처럼 장이 밀리는 날은 `overrides` 에 날짜와 `shiftMinutes` 를 적는다.
 - GitHub 예약 실행은 2~20시간씩 늦게 시작되므로, 제시각 실행은 외부 트리거(cron-job.org → `workflow_dispatch`)로 건다.
   스냅샷용 **15:40** 이 반드시 필요하고, 16:05·16:20·17:30 은 금리·환율 확정용이다.
-- `earnings-update.yml` 도 같은 KRX 계정을 쓴다. 다시 로그인하면 앞 세션이 끊기므로 15:30~16:50 에는 한국 실적 수집을 건너뛴다.
+- `earnings-update.yml` 도 같은 KRX 계정을 쓴다. 마감 수집을 방해하지 않도록 15:30~16:50 에는 한국 실적 수집을 건너뛴다.
 - 필요한 GitHub Secret: `KRX_ID`, `KRX_PW`, `ECOS_API_KEY`(원/달러 15:30 종가·국고채 오후값. 없으면 Yahoo·KRX 값만 쓴다)
 - 시험: `python -m unittest discover -s .github/scripts/tests`
 

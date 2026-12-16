@@ -15,6 +15,7 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
+import numpy as np
 import pandas as pd
 import requests
 
@@ -52,59 +53,85 @@ class FakeClock:
 
 
 class FakeKrx:
-    """KRX 대역. 시세는 실제처럼 20분 늦게 보인다(15:50 전에는 종가가 아님)."""
+    """pykrx.stock 대역. 실제 pykrx 와 같은 열 이름·numpy 자료형의 표를 돌려준다.
 
-    def __init__(self, clock, flows=lambda t: -9618.4, seconds_per_table=80, holiday=False,
+    수집 함수(collect_*)가 아니라 이 자리를 바꿔치기해야 표를 파이썬 값으로 바꾸는 코드까지 시험된다.
+    2026-12-16 에는 대역이 파이썬 값을 돌려줘서 numpy 참/거짓 때문에 저장이 실패하는 것을 놓쳤다.
+    시세는 실제처럼 20분 늦게 보인다(15:50 전에는 종가가 아님)."""
+
+    STOCKS = {  # 시가, 고가, 저가, 종가, 거래량, 등락률
+        "KOSPI": ("051910", "LG화학", [250000, 263500, 246500, 261500, 254990, 6.300813]),
+        "KOSDAQ": ("196170", "알테오젠", [170300, 186300, 169500, 182900, 475485, 8.417309]),
+    }
+    TRADING_VALUE = {"1001": 12175588521558, "2001": 6445346605037}
+
+    def __init__(self, clock, flows=lambda t: -9618.4, seconds_per_call=1.3, holiday=False,
                  top_ready="15:45", broken_from="23:59"):
-        self.clock, self.flow_at, self.cost = clock, flows, seconds_per_table
+        self.clock, self.flow_at, self.cost = clock, flows, seconds_per_call
         self.holiday, self.top_ready, self.broken_from = holiday, top_ready, broken_from
         self.calls = 0
 
-    def collect_flows(self, date):
+    def _call(self, date):
         self.calls += 1
-        self.clock.t += timedelta(seconds=3)
+        self.clock.t += timedelta(seconds=self.cost)
         if self.clock.now() >= at(self.broken_from, date):
             raise ValueError("Expecting value: line 13 column 1 (char 24)")
+
+    def _days(self, date):
+        today = pd.Timestamp(date)
+        return pd.DatetimeIndex([today - pd.offsets.BDay(1), today], name="날짜")
+
+    def get_market_trading_value_by_date(self, fromdate, date, market, detail, on):
+        self._call(date)
         if self.holiday:
-            return None
+            return pd.DataFrame()
         net = self.flow_at(self.clock.now())
-        row = {"sell": 100.0, "buy": 100.0 + net, "net": net}
-        return {m: {inv: dict(row) for inv in ("외국인", "기관합계", "개인")}
-                for m in ("kospi", "kosdaq")}
+        nets = {"금융투자": 10.0, "보험": 10.0, "투신": 10.0, "사모": 10.0, "은행": 10.0, "기타금융": 10.0,
+                "연기금": 10.0, "기타법인": 10.0, "개인": -net, "외국인": net, "기타외국인": 10.0, "전체": 0.0}
+        eok = {"매도": lambda n: 50000.0, "매수": lambda n: 50000.0 + n, "순매수": lambda n: n}[on]
+        return pd.DataFrame({k: [round(eok(n) * 1e8) + 1_234_567] for k, n in nets.items()},
+                            index=self._days(date)[-1:]).astype(np.int64)
 
-    def index_closes(self, date):
-        seen = self.clock.now() - timedelta(minutes=20)
-        kospi = 5131.24 if seen >= at("15:30", date) else 5120.00
-        return {"kospi": kospi, "kosdaq": 734.17}
+    def get_market_net_purchases_of_equities(self, fromdate, date, market, investor):
+        self._call(date)
+        if self.clock.now() < at(self.top_ready, date):
+            return pd.DataFrame()
+        code, name, _ = self.STOCKS[market]
+        return pd.DataFrame({"종목명": [name], "순매수거래대금": np.array([12_345_678_900], np.int64)},
+                            index=pd.Index([code], name="티커"))
 
-    def collect_tables(self, date):
-        self.calls += 1
-        closes = self.index_closes(date)
-        iso = f"{date[:4]}-{date[4:6]}-{date[6:]}"
-        ready = self.clock.now() >= at(self.top_ready, date)
-        self.clock.t += timedelta(seconds=self.cost)
-        top = {"buy": [{"code": "051910", "name": "LG화학", "change_pct": 6.3, "amount": 1.0}],
-               "sell": [{"code": "196170", "name": "알테오젠", "change_pct": 8.42, "amount": -1.0}]}
-        return {
-            "index": {k: {"value": v, "change_pct": 1.0, "tradeDate": iso}
-                      for k, v in closes.items()},
-            "tradingValue": {"tradeDate": date,
-                             "kospi": {"value": 12.18, "raw": 12175588521558},
-                             "kosdaq": {"value": 6.45, "raw": 6445346605037}},
-            "prevDate": "20261211",
-            "breadth": {"tradeDate": date, "kospi": {"total": 934}, "kosdaq": {"total": 1837}},
-            "prices": {"051910": [261500, 15500, 6.3, 250000, 263500, 246500, 254990, "KOSPI"],
-                       "196170": [182900, 14200, 8.42, 170300, 186300, 169500, 475485, "KOSDAQ"]},
-            "top": {m: {i: (top if ready else {"buy": [], "sell": []})
-                        for i in ("외국인", "기관", "개인")} for m in ("kospi", "kosdaq")},
-            "sectors": {m: [{"code": "1", "name": "a", "change_pct": 1.0}]
-                        for m in ("kospi", "kosdaq")},
-        }
+    def get_market_ticker_name(self, code):
+        return next(name for c, name, _ in self.STOCKS.values() if c == code)
 
-    def ensure_business_day(self, date):
-        if self.holiday:
-            raise fmd.Holiday(date)
-        raise fmd.CollectError("KRX 확인 필요")
+    def get_index_ohlcv(self, fromdate, date, code):
+        self._call(date)
+        closed = self.clock.now() - timedelta(minutes=20) >= at("15:30", date)
+        close = {"1001": 5131.24 if closed else 5120.00, "2001": 734.17}.get(code, 1010.0)
+        value = self.TRADING_VALUE.get(code, 10**12)
+        return pd.DataFrame({"종가": np.array([close / 1.01, close], np.float64),
+                             "거래대금": np.array([value + 10**12, value], np.int64)},
+                            index=self._days(date))
+
+    get_index_ohlcv_by_date = get_index_ohlcv
+
+    def get_index_ticker_name(self, code):
+        return f"업종{code}"
+
+    def get_market_price_change(self, fromdate, date, market):
+        self._call(date)
+        return pd.DataFrame({"등락률": np.array([6.3, -1.2, 0.0], np.float64)},
+                            index=pd.Index(["1", "2", "3"], name="티커"))
+
+    def get_market_ohlcv(self, date, market):
+        self._call(date)
+        code, _, row = self.STOCKS[market]
+        df = pd.DataFrame([row], columns=["시가", "고가", "저가", "종가", "거래량", "등락률"],
+                          index=pd.Index([code], name="티커"))
+        return df.astype({c: np.float32 if c == "등락률" else np.int32 for c in df.columns})
+
+    def get_nearest_business_day_in_a_week(self, date):
+        self._call(date)
+        return f"{self._days(date)[0 if self.holiday else 1]:%Y%m%d}"
 
 
 class RunCase(unittest.TestCase):
@@ -116,10 +143,7 @@ class RunCase(unittest.TestCase):
     def run_at(self, hhmm, day=TODAY, force=False, **krx_args):
         self.clock = FakeClock(at(hhmm, day))
         self.krx = FakeKrx(self.clock, **krx_args)
-        patches = {n: getattr(self.krx, n) for n in
-                   ("collect_flows", "collect_tables", "index_closes", "ensure_business_day")}
-        patches.update(connect_krx=lambda clock: None, relogin=lambda: True)
-        with mock.patch.multiple(fmd, **patches), \
+        with mock.patch.multiple(fmd, stock=self.krx, relogin=lambda: True), \
                 mock.patch.object(kr_rates, "refresh_rates", lambda *a, **k: False), \
                 contextlib.redirect_stdout(io.StringIO()), \
                 contextlib.redirect_stderr(io.StringIO()):
@@ -131,6 +155,14 @@ class RunCase(unittest.TestCase):
 
     def files(self):
         return sorted(os.listdir(self.dir))
+
+    def seed_history(self, until="20261211"):
+        """실제 이력 파일에서 until 까지를 시험 폴더에 넣는다."""
+        with open(os.path.join(REPO, "public", "data", "kr-close-history.json"), encoding="utf-8") as f:
+            days = [d for d in json.load(f)["days"] if d["date"] <= until]
+        with open(os.path.join(self.dir, "kr-close-history.json"), "w", encoding="utf-8") as f:
+            json.dump({"days": days}, f)
+        return days
 
 
 class ScheduleBranches(RunCase):
@@ -171,11 +203,9 @@ class ScheduleBranches(RunCase):
     def test_1605_without_snapshot_is_mixed(self):
         self.assertEqual(self.run_at("16:05"), "mixed")
         self.assertEqual(self.read("market-flow.json")["basis"], "after_market_mixed")
-        tv = self.read("index-kr.json")["tradingValue"]["kospi"]
-        self.assertIsNone(tv["change_pct"])
-        self.assertIn("after_market_mixed", tv["changeNote"])
-        # 비상용 값은 종가 파일과 이력에 남기지 않는다.
-        self.assertEqual(self.files(), ["index-kr.json", "market-flow.json"])
+        self.assertEqual(self.read("index-kr.json")["basis"], "after_market_mixed")
+        # 비상용 값은 종가 파일에 남기지 않는다. 이력에는 거래대금만 남는다(MixedTradingValue).
+        self.assertEqual(self.files(), ["index-kr.json", "kr-close-history.json", "market-flow.json"])
 
     def test_1620_keeps_earlier_mixed(self):
         self.run_at("16:05")
@@ -209,6 +239,106 @@ class ScheduleBranches(RunCase):
         self.run_at("15:40", day="20261119")
         self.assertEqual(self.clock.slept[0], 67 * 60)
         self.assertEqual(self.read("index-kr.json")["snapshotAt"], "2026-11-19T16:47:00+09:00")
+
+
+class MixedTradingValue(RunCase):
+    """비상용 저장이어도 16:20 전에 받은 거래대금은 정규장 값으로 쓴다."""
+    RAW = {"kospi": 12175588521558, "kosdaq": 6445346605037}
+
+    def test_before_1620_goes_to_history_with_change(self):
+        before = self.seed_history()
+        self.assertEqual(self.run_at("16:05"), "mixed")
+        d = self.read("index-kr.json")
+        self.assertEqual((d["basis"], d["tradingValue"]["basis"]), ("after_market_mixed", "regular_session"))
+        self.assertEqual([d["tradingValue"][m]["change_pct"] for m in self.RAW], [-14.9, -12.9])
+        days = self.read("kr-close-history.json")["days"]
+        self.assertEqual(days[:-1], before)
+        self.assertRegex(days[-1].pop("snapshotAt"), r"^2026-12-14T16:05:\d\d\+09:00$")
+        self.assertEqual(days[-1], {"date": TODAY, "basis": "regular_session", "source": "after_market_mixed",
+                                    "tradingValue": self.RAW, "flows": None})
+
+    def test_after_1620_is_left_out(self):
+        before = self.seed_history()
+        self.assertEqual(self.run_at("16:20"), "mixed")
+        tv = self.read("index-kr.json")["tradingValue"]
+        self.assertEqual(tv["basis"], "after_market_mixed")
+        self.assertIsNone(tv["kospi"]["change_pct"])
+        self.assertIn("after_market_mixed", tv["kospi"]["changeNote"])
+        self.assertEqual(self.read("kr-close-history.json")["days"], before)
+
+    def test_judged_by_when_the_value_was_received(self):
+        """16:19 에 시작해 16:20 을 넘겨 끝나도 거래대금을 그 전에 받았으면 정규장 값이다."""
+        self.run_at("16:19")
+        d = self.read("index-kr.json")
+        self.assertGreater(d["snapshotEndAt"], "2026-12-14T16:20:00+09:00")
+        self.assertEqual(d["tradingValue"]["basis"], "regular_session")
+
+    def test_csat_day_boundary_is_shifted(self):
+        self.run_at("17:05", day="20261119")
+        self.assertEqual(self.read("index-kr.json")["tradingValue"]["basis"], "regular_session")
+
+    def test_next_day_compares_with_it(self):
+        self.seed_history()
+        self.run_at("16:05")
+        self.run_at("15:47", day="20261215")
+        tv = self.read("index-kr.json")["tradingValue"]["kospi"]
+        self.assertEqual((tv["change_pct"], tv["prevDate"], tv["prevRaw"]), (0.0, TODAY, self.RAW["kospi"]))
+        self.assertEqual(tv["changeNote"], "전일값은 비상용 수집 때 16:05 에 받은 값")
+
+
+class SavedTypes(RunCase):
+    """2026-12-16: snapshotCheck.flowIdentical 이 numpy 참/거짓이라 저장에 실패했다."""
+
+    def check_plain(self, value, path):
+        if type(value) is dict:
+            for k, v in value.items():
+                self.assertIs(type(k), str, path)
+                self.check_plain(v, f"{path}.{k}")
+        elif type(value) is list:
+            for i, v in enumerate(value):
+                self.check_plain(v, f"{path}[{i}]")
+        else:
+            self.assertIn(type(value), (bool, int, float, str, type(None)), path)
+
+    def test_saved_values_are_plain_python(self):
+        """numpy 실수는 json 이 그냥 통과시키므로 저장 함수에 들어가는 값의 형을 직접 본다."""
+        saved = []
+
+        def spy(write):
+            def wrapped(path, data, *args):
+                saved.append(os.path.basename(path))
+                self.check_plain(data, saved[-1])
+                write(path, data, *args)
+            return wrapped
+
+        drift = lambda t: -9618.4 - t.minute / 10      # 차이가 0 이 아니어야 numpy 값이 남는다
+        with mock.patch.multiple(fmd, write_json=spy(fmd.write_json),
+                                 write_rows_json=spy(fmd.write_rows_json)):
+            self.run_at("16:05", flows=drift)
+            self.run_at("15:47", day="20261215", flows=drift)
+        self.assertEqual(saved, ["market-flow.json", "index-kr.json", "kr-close-history.json",
+                                 "market-flow.json", "index-kr.json", "kr-close-prices.json",
+                                 "kr-close-history.json"])
+        self.assertIs(self.read("market-flow.json")["snapshotCheck"]["flowIdentical"], False)
+
+    def test_writers_convert_numpy(self):
+        numpy_values = {"b": np.bool_(True), "i": np.int64(3), "f": np.float32(0.5), "a": np.array([1, 2])}
+        plain = {"b": True, "i": 3, "f": 0.5, "a": [1, 2]}
+        path = os.path.join(self.dir, "x.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            fmd.write_json(path, numpy_values)
+            self.assertEqual(self.read("x.json"), plain)
+            for rows, expected in (({"r": numpy_values}, {"r": plain}), ([numpy_values], [plain])):
+                fmd.write_rows_json(path, {**numpy_values, "rows": rows}, "rows")
+                self.assertEqual(self.read("x.json"), {**plain, "rows": expected})
+
+    def test_failed_write_keeps_the_old_file(self):
+        path = os.path.join(self.dir, "x.json")
+        with contextlib.redirect_stdout(io.StringIO()):
+            fmd.write_json(path, {"old": 1})
+            with self.assertRaisesRegex(TypeError, "datetime"):
+                fmd.write_json(path, {"new": 1, "bad": at("16:05")})
+        self.assertEqual(self.read("x.json"), {"old": 1})
 
 
 class KrxReserved(unittest.TestCase):
@@ -335,7 +465,8 @@ class Relogin(unittest.TestCase):
         krx_login.log_bad_responses()
 
     def krx(self, method, url, data=None, headers=None, **kwargs):
-        """같은 계정의 세션은 하나만 살아 있고, 죽은 세션으로 조회하면 HTML 을 준다."""
+        """같은 계정의 세션은 하나만 살아 있고, 죽은 세션으로 조회하면 HTML 을 준다.
+        가장 나쁜 경우를 가정한 것이다(2026-12-16 시험에서 실제 KRX 는 앞 세션을 끊지 않았다)."""
         r = requests.Response()
         r.status_code, r.url, r.request = 200, url, requests.Request(method, url).prepare()
         body = "<html><title>KRX</title></html>"
@@ -444,6 +575,11 @@ class TradingValueChange(unittest.TestCase):
         self.assertEqual((tv["kospi"]["change_pct"], tv["kosdaq"]["change_pct"]), (0.0, 100.0))
         self.assertEqual((tv["kospi"]["prevDate"], tv["kospi"]["prevBasis"]),
                          ("20261215", "regular_session"))
+
+    def test_1216(self):
+        """12/16 도 스냅샷 저장이 실패해 16:05 커밋 값으로 채웠다."""
+        tv = self.entry("20261216", "20261215")
+        self.assertEqual((tv["kospi"]["change_pct"], tv["kosdaq"]["change_pct"]), (-13.9, 9.4))
 
     def test_missing_previous_day_is_null(self):
         tv = self.entry("20261209", "20261208")  # 12/08 은 그 시각대 커밋이 없다

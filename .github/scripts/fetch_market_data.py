@@ -12,7 +12,8 @@ GitHub Actions 환경에서 실행되는 국내 시장 데이터 수집 스크�
   market-flow.json       투자자별 수급·종목 TOP10·업종
   index-kr.json          지수·거래대금·상승하락·국고채·원달러
   kr-close-prices.json   전 종목 정규장 종가(/api/quote 가 읽음) — 정규장 스냅샷일 때만
-  kr-close-history.json  일별 거래대금·수급 합계(전일비 계산용) — 정규장 스냅샷일 때만
+  kr-close-history.json  일별 거래대금·수급 합계(전일비 계산용) — 정규장 스냅샷일 때.
+                         비상용 저장이면 16:20 전에 받은 거래대금만 남긴다
 
 환경변수
   KRX_ID, KRX_PW   필수
@@ -32,6 +33,8 @@ import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 
+import numpy as np
+
 import kr_rates
 from kr_session import (
     BASIS_FORCED, BASIS_MIXED, BASIS_REGULAR,
@@ -49,7 +52,8 @@ HISTORY_DAYS = 60
 BASIS_NOTES = {
     BASIS_REGULAR: "정규장 기준(15:30 종가·KRX 정규장 투자자별 자료). 16:00 애프터마켓 체결 제외",
     BASIS_MIXED: "정규장 스냅샷 실패로 16:00 이후 수집한 비상용 값. 수급에 애프터마켓 체결이 섞일 수 있고, "
-                 "종목 등락률은 16:20 이후 수집분부터 섞인다(KRX 시세 20분 지연)",
+                 "종목 등락률은 16:20 이후 수집분부터 섞인다(KRX 시세 20분 지연). "
+                 "거래대금의 기준은 tradingValue.basis 에 따로 적는다",
     BASIS_FORCED: "수동 실행(force)으로 정해진 시각 밖에서 수집한 값. 종가가 아닐 수 있음",
 }
 
@@ -113,7 +117,8 @@ def fetch_market_flow(date, market):
 
 
 def format_amount(val):
-    return round(val / 100_000_000, 1)
+    """원 → 억원. numpy 값을 그대로 두면 뒤의 비교 결과까지 numpy 값이 되어 저장할 때 실패한다."""
+    return round(float(val) / 100_000_000, 1)
 
 
 def get_investor_data(df_sell, df_buy, df_net, inv_key):
@@ -284,8 +289,10 @@ def fetch_trading_value(date):
 
 
 def apply_trading_value_change(tv, basis, prev_date, history):
-    """거래대금 전일비를 같은 기준(정규장 스냅샷)의 직전 거래일 값과 비교해 채운다.
+    """거래대금 전일비를 같은 기준(정규장)의 직전 거래일 값과 비교해 채운다.
+    basis 는 거래대금의 기준이라 파일 전체의 basis 와 다를 수 있다.
     비교할 값이 없으면 change_pct 는 null 로 두고 changeNote 에 이유를 쓴다."""
+    tv["basis"] = basis
     prev = next((d for d in history.get("days", []) if d["date"] == prev_date), None)
     for key in INDEX_TICKERS:
         entry = tv.get(key)
@@ -302,8 +309,10 @@ def apply_trading_value_change(tv, basis, prev_date, history):
             entry["change_pct"] = round((entry["raw"] - prev_raw) / prev_raw * 100, 1)
             entry["prevRaw"] = prev_raw
             entry["prevBasis"] = prev["basis"]
-            if prev.get("source") == "git_backfill":
-                entry["changeNote"] = f"전일값은 git 기록에서 가져온 {prev['snapshotAt'][11:16]} 커밋 값"
+            origin = {"git_backfill": "git 기록에서 가져온 {} 커밋 값",
+                      BASIS_MIXED: "비상용 수집 때 {} 에 받은 값"}.get(prev.get("source"))
+            if origin:
+                entry["changeNote"] = "전일값은 " + origin.format(prev["snapshotAt"][11:16])
 
 
 def fetch_market_breadth(date):
@@ -383,7 +392,7 @@ def collect_flows(date):
     return out
 
 
-def collect_tables(date):
+def collect_tables(date, clock):
     """지수·거래대금·상승하락·종목 TOP10·업종·전 종목 시세."""
     print("  지수·거래대금·상승하락...")
     data = {"index": {}}
@@ -399,6 +408,7 @@ def collect_tables(date):
         except Exception as e:
             print(f"    ⚠️ {key} 지수 조회 실패: {e}", file=sys.stderr)
     data["tradingValue"], data["prevDate"] = fetch_trading_value(date)
+    data["tradingValueAt"] = clock.now()
     data["breadth"] = fetch_market_breadth(date)
 
     print("  전 종목 시세·종목 TOP10...")
@@ -532,7 +542,7 @@ def collect_snapshot(date, clock, sched):
     checks = 0
     while True:
         round_started = clock.now()
-        data = try_collect("시세", collect_tables, date)
+        data = try_collect("시세", collect_tables, date, clock)
         clock.sleep_until(flows_at + gap)
         latest = try_collect("수급", collect_flows, date)
         latest_at = clock.now()
@@ -570,7 +580,7 @@ def collect_once(date, clock):
     if flows is None:
         ensure_business_day(date)
         raise CollectError(f"{date}는 영업일인데 데이터가 비어있음 — KRX 접근/로그인 확인 필요")
-    data = collect_tables(date)
+    data = collect_tables(date, clock)
     data["flows"] = flows
     if not data["index"]:
         # 영업일인데 지수를 둘 다 못 받은 것은 KRX 접근 이상 신호 — 기존 파일을 두고 실패로 끝낸다.
@@ -590,18 +600,29 @@ def read_json(path):
         return {}
 
 
+def to_builtin(value):
+    """json 이 모르는 값을 만났을 때 불린다. numpy 값은 파이썬 기본형으로 바꾸고 나머지는 오류로 둔다."""
+    if isinstance(value, np.generic):
+        return value.item()
+    if isinstance(value, np.ndarray):
+        return value.tolist()
+    raise TypeError(f"JSON 으로 저장할 수 없는 값: {type(value).__module__}.{type(value).__name__}")
+
+
 def write_json(path, data):
+    # 파일을 열기 전에 변환한다. 변환에 실패해도 기존 파일이 반쯤 쓰인 채 남지 않는다.
+    text = json.dumps(data, ensure_ascii=False, indent=2, default=to_builtin)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write(text)
     print(f"✅ 저장: {path}")
 
 
 def write_rows_json(path, data, rows_key):
     """rows_key 아래를 한 줄에 하나씩 쓴다 — 파일 크기와 git 차이를 줄이려는 것."""
     rest = {k: v for k, v in data.items() if k != rows_key}
-    head = json.dumps(rest, ensure_ascii=False, indent=2).rstrip("}").rstrip()
+    head = json.dumps(rest, ensure_ascii=False, indent=2, default=to_builtin).rstrip("}").rstrip()
     rows = data[rows_key]
-    dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+    dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":"), default=to_builtin)
     if isinstance(rows, dict):
         body, (left, right) = [f"{dump(k)}:{dump(v)}" for k, v in rows.items()], "{}"
     else:
@@ -625,7 +646,7 @@ def today_basis(out_dir, date):
 
 
 def save_close(out_dir, date, basis, data, started, ended, clock, sched):
-    """마감 파일 저장. 이력과 종가 파일은 정규장 스냅샷일 때만 쓴다."""
+    """마감 파일 저장. 종가 파일은 정규장 스냅샷일 때만, 이력은 거래대금이 정규장 값일 때만 쓴다."""
     meta = {
         "basis": basis,
         "snapshotAt": started.isoformat(timespec="seconds"),
@@ -650,9 +671,12 @@ def save_close(out_dir, date, basis, data, started, ended, clock, sched):
     except Exception as e:
         # 금리·환율은 나중에 다시 갱신된다. 여기서 실패해도 마감 파일은 저장한다.
         print(f"  ⚠️ 금리·환율 갱신 실패: {type(e).__name__}: {e}", file=sys.stderr)
-    tv = data["tradingValue"]
+    # 비상용이어도 애프터마켓 체결이 시세에 보이기 전(16:20)에 받은 거래대금은 정규장 값이다.
+    tv, tv_basis = data["tradingValue"], basis
+    if basis == BASIS_MIXED and data["tradingValueAt"] < sched.trading_value_until:
+        tv_basis = BASIS_REGULAR
     if tv.get("kospi") or tv.get("kosdaq"):
-        apply_trading_value_change(tv, basis, data["prevDate"], history)
+        apply_trading_value_change(tv, tv_basis, data["prevDate"], history)
         index_file["tradingValue"] = tv
         print(f"    거래대금: {tv}")
     if data["breadth"].get("kospi") or data["breadth"].get("kosdaq"):
@@ -661,32 +685,33 @@ def save_close(out_dir, date, basis, data, started, ended, clock, sched):
     os.makedirs(out_dir, exist_ok=True)
     write_json(os.path.join(out_dir, "market-flow.json"), flow_file)
     write_json(index_path, index_file)
-    if basis != BASIS_REGULAR:
+    if basis == BASIS_REGULAR:
+        write_rows_json(os.path.join(out_dir, "kr-close-prices.json"), {
+            "date": date,
+            **meta,
+            "closeAt": sched.market_close.isoformat(timespec="seconds"),
+            "source": "KRX 전종목시세",
+            "columns": ["close", "change", "changePct", "open", "high", "low", "volume", "market"],
+            "count": len(data["prices"]),
+            "stocks": data["prices"],
+        }, "stocks")
+
+    raw = {k: tv[k]["raw"] for k in INDEX_TICKERS if tv.get(k, {}).get("raw")}
+    if tv_basis != BASIS_REGULAR or not raw:
         return
-
-    write_rows_json(os.path.join(out_dir, "kr-close-prices.json"), {
-        "date": date,
-        **meta,
-        "closeAt": sched.market_close.isoformat(timespec="seconds"),
-        "source": "KRX 전종목시세",
-        "columns": ["close", "change", "changePct", "open", "high", "low", "volume", "market"],
-        "count": len(data["prices"]),
-        "stocks": data["prices"],
-    }, "stocks")
-
-    days = [d for d in history.get("days", []) if d["date"] != date]
-    days.append({
-        "date": date,
-        "basis": basis,
-        "source": "snapshot",
-        "snapshotAt": meta["snapshotAt"],
-        "tradingValue": {k: tv[k]["raw"] for k in INDEX_TICKERS},
-        "flows": {m: {inv: row["net"] for inv, row in data["flows"][m].items()}
-                  for m in ("kospi", "kosdaq")},
-    })
+    day = {"date": date, "basis": BASIS_REGULAR, "source": "snapshot",
+           "snapshotAt": meta["snapshotAt"], "tradingValue": raw,
+           "flows": {m: {inv: row["net"] for inv, row in data["flows"][m].items()}
+                     for m in ("kospi", "kosdaq")}}
+    if basis == BASIS_MIXED:
+        # 수급에는 애프터마켓 체결이 섞였을 수 있어 비워 둔다.
+        day.update(source=BASIS_MIXED, flows=None,
+                   snapshotAt=data["tradingValueAt"].isoformat(timespec="seconds"))
+    days = [d for d in history.get("days", []) if d["date"] != date] + [day]
     write_rows_json(history_path, {
         "note": "정규장 기준 일별 거래대금(원)·투자자별 순매수(억원). 거래대금 전일비 계산용. "
-                "git_backfill 은 2026-12-15 이전 16:06 무렵 커밋에서 가져온 거래대금이며 수급은 비워 둠",
+                "source 가 git_backfill(2026-12-16 이전 16:06 무렵 커밋에서 가져옴)이거나 "
+                "after_market_mixed(비상용 수집 중 16:20 전에 받음)이면 거래대금만 있고 수급은 비워 둠",
         "days": sorted(days, key=lambda d: d["date"])[-HISTORY_DAYS:],
     }, "days")
 

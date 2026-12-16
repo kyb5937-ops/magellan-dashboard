@@ -63,6 +63,7 @@ class Schedule:
     snapshot_start: datetime
     price_ready: datetime
     snapshot_deadline: datetime
+    trading_value_until: datetime
     morning_yield_until: datetime
     afternoon_yield_from: datetime
     rates_poll_from: datetime
@@ -89,6 +90,7 @@ def load_schedule(day, path=CONFIG_PATH):
         snapshot_start=at("snapshotStart"),
         price_ready=at("priceReady"),
         snapshot_deadline=at("snapshotDeadline"),
+        trading_value_until=at("tradingValueUntil"),
         morning_yield_until=at("morningYieldUntil"),
         afternoon_yield_from=at("afternoonYieldFrom"),
         rates_poll_from=at("ratesPollFrom"),
@@ -100,7 +102,8 @@ def load_schedule(day, path=CONFIG_PATH):
 
 def krx_reserved(now):
     """마감 수집(스냅샷·국고채 대기)이 KRX 세션을 쓰는 시간대인지. 평소 15:30~16:50.
-    KRX 는 같은 계정으로 다시 로그인하면 앞 세션을 끊으므로, 이때는 다른 작업이 로그인하지 않는다."""
+    같은 계정의 다른 로그인이 수집을 방해하지 않도록, 이때는 다른 작업이 로그인하지 않는다.
+    (2026-12-16 시험에서 같은 PC 의 재로그인은 앞 세션을 끊지 않았다. 다른 IP 에서는 확인하지 못했다.)"""
     sched = load_schedule(now)
     return sched.market_close <= now < sched.rates_poll_until + timedelta(minutes=5)
 
