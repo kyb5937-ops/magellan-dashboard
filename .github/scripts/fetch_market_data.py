@@ -686,7 +686,7 @@ def save_close(out_dir, date, basis, data, started, ended, clock, sched):
     })
     write_rows_json(history_path, {
         "note": "정규장 기준 일별 거래대금(원)·투자자별 순매수(억원). 거래대금 전일비 계산용. "
-                "git_backfill 은 2026-12-14 이전 16:06 무렵 커밋에서 가져온 거래대금이며 수급은 비워 둠",
+                "git_backfill 은 2026-12-15 이전 16:06 무렵 커밋에서 가져온 거래대금이며 수급은 비워 둠",
         "days": sorted(days, key=lambda d: d["date"])[-HISTORY_DAYS:],
     }, "days")
 

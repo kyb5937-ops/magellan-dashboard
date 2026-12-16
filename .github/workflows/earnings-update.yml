@@ -6,6 +6,8 @@ on:
   #   - 새벽 3슬롯 (KST 06:30, 07:00, 07:30): 미국 마감(ET 16:00 = KST 05:00) 후 actual 반영
   #   - 오후 3슬롯 (KST 15:45, 16:15, 16:45): 한국 마감(KST 15:30) 후 actual 반영
   # cron 안정성 위해 시각대별 3슬롯 (동일 데이터면 commit 자동 skip)
+  # ⚠️ GitHub 예약 실행은 몇 시간씩 늦게 시작되어 아무 시각에나 돌 수 있다. KST 15:30~16:50 에는
+  #    data-update.yml 이 같은 KRX 계정을 쓰므로 한국 실적 수집을 건너뛴다(미국 실적은 그대로).
   schedule:
     # 미국 마감 후 슬롯 (KST 새벽)
     - cron: '30 21 * * *'  # KST 06:30 (전일 UTC 21:30)
@@ -49,8 +51,15 @@ jobs:
         run: |
           python .github/scripts/fetch_earnings_us.py
 
+      # 미국 수집에 몇 분 걸리므로 로그인 직전에 확인한다. 시각은 kr_market_schedule.json 을 따른다.
+      - name: KRX 사용 시간대 확인
+        id: krx
+        run: |
+          python .github/scripts/kr_session.py | tee -a "$GITHUB_OUTPUT"
+
       - name: 한국 실적 수집
         id: kr_earnings
+        if: steps.krx.outputs.busy != 'true'
         continue-on-error: true
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
@@ -85,6 +94,9 @@ jobs:
           KR="${{ steps.kr_earnings.outcome }}"
           echo "미국 실적 수집 outcome: $US"
           echo "한국 실적 수집 outcome: $KR"
+          if [ "${{ steps.krx.outputs.busy }}" = "true" ]; then
+            echo "::notice::국내 마감 수집 시간대(KST 15:30~16:50)라 한국 실적 수집을 건너뜀 — 다음 실행에서 갱신"
+          fi
           FAILED=0
           if [ "$US" = "failure" ]; then
             echo "::error::미국 실적 수집(fetch_earnings_us.py) 실패"
@@ -98,4 +110,4 @@ jobs:
             echo "수집 스텝 중 하나 이상 실패 — 잡을 실패 처리합니다."
             exit 1
           fi
-          echo "두 수집 스텝 모두 성공."
+          echo "실패한 수집 스텝 없음."

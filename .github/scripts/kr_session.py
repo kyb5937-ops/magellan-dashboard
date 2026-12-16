@@ -2,6 +2,9 @@
 
 시계와 판정을 수집 코드에서 떼어 두어, 현재 시각을 주입해 시험할 수 있게 한다.
 시각은 모두 KST 이고 값은 .github/config/kr_market_schedule.json 에서 읽는다.
+
+python kr_session.py 로 실행하면 지금이 마감 수집 시간대인지 busy=true/false 로 찍는다.
+같은 KRX 계정을 쓰는 다른 워크플로(earnings-update.yml)가 로그인 전에 확인한다.
 """
 
 import json
@@ -95,6 +98,13 @@ def load_schedule(day, path=CONFIG_PATH):
     )
 
 
+def krx_reserved(now):
+    """마감 수집(스냅샷·국고채 대기)이 KRX 세션을 쓰는 시간대인지. 평소 15:30~16:50.
+    KRX 는 같은 계정으로 다시 로그인하면 앞 세션을 끊으므로, 이때는 다른 작업이 로그인하지 않는다."""
+    sched = load_schedule(now)
+    return sched.market_close <= now < sched.rates_poll_until + timedelta(minutes=5)
+
+
 def decide(now, sched, today_basis, force=False):
     """지금 무엇을 할지 정한다. today_basis 는 오늘 자 마감 파일의 basis(없으면 None)."""
     if now.weekday() >= 5 and not force:
@@ -115,3 +125,7 @@ def decide(now, sched, today_basis, force=False):
     if today_basis == BASIS_MIXED and not force:
         return RATES, "오늘 비상용 값이 이미 있음(먼저 받은 값이 정규장에 더 가까움) — 금리·환율만 갱신"
     return MIXED, "정규장 스냅샷 없음 — 비상용으로 저장"
+
+
+if __name__ == "__main__":
+    print(f"busy={str(krx_reserved(datetime.now(KST))).lower()}")

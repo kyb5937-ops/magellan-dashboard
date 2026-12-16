@@ -102,6 +102,7 @@ KRX 애프터마켓(16:00~20:00) 때문에 16시 이후 시세·수급에는 정
 - 시각은 `.github/config/kr_market_schedule.json` 에서 바꾼다. 수능일처럼 장이 밀리는 날은 `overrides` 에 날짜와 `shiftMinutes` 를 적는다.
 - GitHub 예약 실행은 2~20시간씩 늦게 시작되므로, 제시각 실행은 외부 트리거(cron-job.org → `workflow_dispatch`)로 건다.
   스냅샷용 **15:40** 이 반드시 필요하고, 16:05·16:20·17:30 은 금리·환율 확정용이다.
+- `earnings-update.yml` 도 같은 KRX 계정을 쓴다. 다시 로그인하면 앞 세션이 끊기므로 15:30~16:50 에는 한국 실적 수집을 건너뛴다.
 - 필요한 GitHub Secret: `KRX_ID`, `KRX_PW`, `ECOS_API_KEY`(원/달러 15:30 종가·국고채 오후값. 없으면 Yahoo·KRX 값만 쓴다)
 - 시험: `python -m unittest discover -s .github/scripts/tests`
 

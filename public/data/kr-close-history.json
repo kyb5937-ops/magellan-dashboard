@@ -1,5 +1,5 @@
 {
-  "note": "정규장 기준 일별 거래대금(원)·투자자별 순매수(억원). 거래대금 전일비 계산용. git_backfill 은 2026-12-14 이전 16:06 무렵 커밋에서 가져온 거래대금이며 수급은 비워 둠",
+  "note": "정규장 기준 일별 거래대금(원)·투자자별 순매수(억원). 거래대금 전일비 계산용. git_backfill 은 2026-12-15 이전 16:06 무렵 커밋에서 가져온 거래대금이며 수급은 비워 둠",
   "days": [
 {"date":"20260914","basis":"regular_session","source":"git_backfill","commit":"5dce161","snapshotAt":"2026-09-14T16:06:35+09:00","tradingValue":{"kospi":20189246176216,"kosdaq":5543270388913},"flows":null},
 {"date":"20260915","basis":"regular_session","source":"git_backfill","commit":"3b97986","snapshotAt":"2026-09-15T16:06:54+09:00","tradingValue":{"kospi":16245351137391,"kosdaq":6089856427652},"flows":null},
@@ -46,6 +46,7 @@
 {"date":"20261209","basis":"regular_session","source":"git_backfill","commit":"5eb4a3e","snapshotAt":"2026-12-09T16:07:45+09:00","tradingValue":{"kospi":12067960631709,"kosdaq":6332974475731},"flows":null},
 {"date":"20261210","basis":"regular_session","source":"git_backfill","commit":"3fcbde4","snapshotAt":"2026-12-10T16:07:28+09:00","tradingValue":{"kospi":19859062948262,"kosdaq":9686571681630},"flows":null},
 {"date":"20261211","basis":"regular_session","source":"git_backfill","commit":"956f33b","snapshotAt":"2026-12-11T16:07:00+09:00","tradingValue":{"kospi":14311655924281,"kosdaq":7398194301049},"flows":null},
-{"date":"20261214","basis":"regular_session","source":"git_backfill","commit":"eeb3580","snapshotAt":"2026-12-14T16:06:43+09:00","tradingValue":{"kospi":12175588521558,"kosdaq":6445346605037},"flows":null}
+{"date":"20261214","basis":"regular_session","source":"git_backfill","commit":"eeb3580","snapshotAt":"2026-12-14T16:06:43+09:00","tradingValue":{"kospi":12175588521558,"kosdaq":6445346605037},"flows":null},
+{"date":"20261215","basis":"regular_session","source":"git_backfill","commit":"90f776c","snapshotAt":"2026-12-15T16:07:11+09:00","tradingValue":{"kospi":16317759966382,"kosdaq":6745361303359},"flows":null}
 ]
 }

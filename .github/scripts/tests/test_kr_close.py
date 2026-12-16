@@ -25,7 +25,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 import fetch_market_data as fmd  # noqa: E402
 import kr_rates  # noqa: E402
 import krx_login  # noqa: E402
-from kr_session import KST, load_schedule  # noqa: E402
+from kr_session import KST, krx_reserved, load_schedule  # noqa: E402
 
 TODAY = "20261214"
 
@@ -209,6 +209,17 @@ class ScheduleBranches(RunCase):
         self.run_at("15:40", day="20261119")
         self.assertEqual(self.clock.slept[0], 67 * 60)
         self.assertEqual(self.read("index-kr.json")["snapshotAt"], "2026-11-19T16:47:00+09:00")
+
+
+class KrxReserved(unittest.TestCase):
+    def test_window(self):
+        for hhmm, busy in (("15:29", False), ("15:30", True), ("15:47", True), ("16:49", True),
+                           ("16:50", False), ("06:30", False), ("20:30", False)):
+            self.assertEqual(krx_reserved(at(hhmm)), busy, hhmm)
+
+    def test_csat_day_is_shifted(self):
+        self.assertFalse(krx_reserved(at("15:47", "20261119")))
+        self.assertTrue(krx_reserved(at("16:47", "20261119")))
 
 
 class SnapshotStability(RunCase):
@@ -423,6 +434,16 @@ class TradingValueChange(unittest.TestCase):
 
     def test_1211(self):
         self.assertEqual(self.entry("20261211", "20261210")["kospi"]["change_pct"], -27.9)
+
+    def test_1215_and_the_day_after(self):
+        """12/15 는 스냅샷이 실패해 16:05 커밋 값으로 채웠다. 12/16 은 이 값과 비교한다."""
+        tv = self.entry("20261215", "20261214")
+        self.assertEqual((tv["kospi"]["change_pct"], tv["kosdaq"]["change_pct"]), (34.0, 4.7))
+        tv = {"kospi": {"raw": 16317759966382}, "kosdaq": {"raw": 6745361303359 * 2}}
+        fmd.apply_trading_value_change(tv, "regular_session", "20261215", self.history)
+        self.assertEqual((tv["kospi"]["change_pct"], tv["kosdaq"]["change_pct"]), (0.0, 100.0))
+        self.assertEqual((tv["kospi"]["prevDate"], tv["kospi"]["prevBasis"]),
+                         ("20261215", "regular_session"))
 
     def test_missing_previous_day_is_null(self):
         tv = self.entry("20261209", "20261208")  # 12/08 은 그 시각대 커밋이 없다
