@@ -69,17 +69,6 @@ jobs:
             public/data/market-flow.json public/data/index-kr.json \
             public/data/kr-close-prices.json public/data/kr-close-history.json
 
-      # [임시] 스냅샷 시각을 정하기 위한 진단. 로그에만 남긴다(kr_diagnostics.py 참고).
-      # 16:05 실행은 16:14 까지 2분마다, 16:20 실행은 한 번 스냅샷과 비교한다.
-      - name: 진단 - 스냅샷과 현재 값 비교
-        continue-on-error: true
-        timeout-minutes: 12
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
-        run: |
-          python -u .github/scripts/kr_diagnostics.py
-
       # 위에서 먼저 커밋한 뒤 기다린다. 16:15~16:45 밖이면 바로 끝난다.
       - name: 국고채 오후 최종호가 대기
         env:

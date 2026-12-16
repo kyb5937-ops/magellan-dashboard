@@ -40,10 +40,10 @@ def _stamp(t):
 
 def fetch_krx_yields(date):
     """KRX 장외 채권수익률 표 전체. {'국고채 3년': [수익률, 대비], ...}"""
-    from pykrx import bond
-
     for attempt in range(2):
         try:
+            from pykrx import bond      # 처음 불러올 때 로그인하므로 실패할 수 있다
+
             df = bond.get_otc_treasury_yields(date)
             rows = {
                 str(idx): [round(float(row["수익률"]), 3), round(float(row["대비"]), 3)]

@@ -38,8 +38,7 @@ from kr_session import (
     FORCED, MIXED, RATES, SKIP, SNAPSHOT, WAIT,
     Clock, decide, load_schedule,
 )
-from kr_diagnostics import PROBE_AFTER, PROBE_LEAD, Top10Probe
-from krx_login import relogin
+from krx_login import log_bad_responses, relogin
 
 # pykrx 는 import 하는 순간 KRX 에 로그인한다. 기다리는 동안 세션이 만료되지 않도록
 # 수집 직전에 connect_krx() 로 불러온다.
@@ -84,11 +83,20 @@ KOSDAQ_SECTOR_CODES = [
 ]
 
 
-def connect_krx():
+def connect_krx(clock, attempts=3):
+    """pykrx 를 불러온다(= KRX 로그인). 로그인 응답이 비정상이면 import 자체가 실패한다."""
     global stock
-    if stock is None:
-        from pykrx import stock as krx_stock
-        stock = krx_stock
+    for attempt in range(1, attempts + 1):
+        if stock is not None:
+            return
+        try:
+            from pykrx import stock as krx_stock
+            stock = krx_stock
+        except Exception as e:
+            print(f"  ⚠️ KRX 로그인 실패 {attempt}/{attempts}: {type(e).__name__}", file=sys.stderr)
+            if attempt == attempts:
+                raise CollectError("KRX 로그인 실패 — 로그의 [KRX 응답] 확인")
+            clock.sleep(30)
 
 
 def fetch_market_flow(date, market):
@@ -488,13 +496,15 @@ def try_collect(label, fn, *args):
     return result
 
 
-def collect_snapshot(date, clock, sched, probe):
+def collect_snapshot(date, clock, sched):
     """정규장 스냅샷. 마감 시각까지 끝내지 못하면 CollectError.
 
     1) snapshotStart 부터 수급 합계를 1분 간격으로 받아 공표가 끝났는지 본다.
     2) priceReady 부터 시세 계열을 받는다. KRX 시세는 20분 지연이라 그 전에는
        15:30 종가가 아니라 종가 단일가 진행 중의 값이 나온다.
-    3) 수급과 지수를 다시 받아 값이 그대로인지 확인한다. 다르면 2)부터 되풀이한다.
+    3) 수급과 지수를 다시 받아 확인한다. 모자란 항목이 없고 수급 차이가 허용 오차
+       (flowToleranceEok) 안이면 바로 저장하고, 아니면 2)부터 되풀이한다.
+       장후 시간외 종가매매(~16:00) 때문에 수급 차이가 0 이 되기는 어렵다.
     """
     deadline = sched.snapshot_deadline
     gap = timedelta(seconds=sched.flow_recheck_seconds)
@@ -516,7 +526,6 @@ def collect_snapshot(date, clock, sched, probe):
             break
         if clock.now() + gap > deadline:
             raise CollectError(f"{deadline:%H:%M} 까지 수급 자료가 나오지 않음")
-        probe.check(clock)
         clock.sleep_until(latest_at + gap)
 
     clock.sleep_until(sched.price_ready)
@@ -543,14 +552,11 @@ def collect_snapshot(date, clock, sched, probe):
         print(f"  확인 {checks}회차 {ended:%H:%M:%S} — 수급 최대 차이 {diff}억원, "
               f"모자란 항목 {gaps or '없음'}")
 
-        last_round = ended + (ended - round_started) > deadline
-        # 장후 시간외 종가매매(~16:00) 때문에 조금씩 움직일 수 있어, 더 받을 시간이 없으면
-        # 허용 오차 안에서 저장하고 그 사실을 snapshotCheck 에 남긴다.
-        if not gaps and (diff == 0 or (last_round and diff <= sched.flow_tolerance_eok)):
+        if not gaps and diff <= sched.flow_tolerance_eok:
             data["flows"] = latest
             data["check"] = {"rounds": checks, "flowIdentical": diff == 0, "flowMaxDiff": diff}
             return data, started, ended
-        if last_round:
+        if ended + (ended - round_started) > deadline:
             raise CollectError(f"{deadline:%H:%M} 전에 값이 확정되지 않음 — "
                                f"수급 차이 {diff}억원, 모자란 항목 {gaps or '없음'}")
         if latest:
@@ -724,29 +730,16 @@ def run(clock, out_dir, force=False, pull=pull_remote):
     action, reason = decide(now, sched, today_basis(out_dir, date), force)
     print(f"▶ {now:%Y-%m-%d %H:%M:%S} KST — {action}: {reason}")
 
-    probe = Top10Probe(date, lambda *args: stock.get_market_net_purchases_of_equities(*args))
     if action == WAIT:
-        clock.sleep_until(sched.snapshot_start - PROBE_LEAD)
-        try:
-            connect_krx()
-        except Exception as e:
-            print(f"  ⚠️ KRX 로그인 실패(수집 때 다시 시도): {type(e).__name__}", file=sys.stderr)
-        probe.watch(clock, sched.snapshot_start)
         clock.sleep_until(sched.snapshot_start)
         pull(clock)
         action, reason = decide(clock.now(), sched, today_basis(out_dir, date), force)
         print(f"▶ {clock.now():%H:%M:%S} KST — {action}: {reason}")
 
     if action in (SNAPSHOT, MIXED, FORCED):
-        connect_krx()
+        connect_krx(clock)
     if action == SNAPSHOT:
-        try:
-            result = collect_snapshot(date, clock, sched, probe)
-        except CollectError:
-            # 진단: TOP10 이 늦어서 실패했다면 언제 나오는지 조금 더 지켜본다(16:05 실행 전까지).
-            probe.watch(clock, sched.snapshot_deadline + PROBE_AFTER)
-            raise
-        save_close(out_dir, date, BASIS_REGULAR, *result, clock, sched)
+        save_close(out_dir, date, BASIS_REGULAR, *collect_snapshot(date, clock, sched), clock, sched)
     elif action in (MIXED, FORCED):
         basis = BASIS_MIXED if action == MIXED else BASIS_FORCED
         print(f"::warning::{BASIS_NOTES[basis]}")
@@ -784,6 +777,7 @@ def main():
     if fake_now and not out_dir:
         sys.exit("❌ KST_NOW 는 OUTPUT_DIR 와 함께만 쓸 수 있습니다(실제 파일 보호)")
     clock = Clock(fake_now)
+    log_bad_responses()     # pykrx 를 불러오기(로그인) 전에 걸어야 로그인 응답도 기록된다
     out_dir = out_dir or os.path.join(os.getcwd(), "public", "data")
     try:
         if "--poll-yields" in sys.argv[1:]:

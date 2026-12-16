@@ -12,6 +12,7 @@
     "ratesPollUntil": "16:45"
   },
   "_priceReady": "KRX 시세는 20분 지연이라 15:30 종가는 15:50 이후에 보인다. 이보다 앞당기면 종가가 아닌 값이 저장된다.",
+  "_flowToleranceEok": "수급을 flowRecheckSeconds 이상 간격으로 두 번 받아 차이(억원)가 이 안이면 저장한다. 16시까지 장후 시간외 종가매매가 있어 0 이 되기는 어렵다.",
   "flowRecheckSeconds": 60,
   "flowToleranceEok": 30,
   "overrides": {

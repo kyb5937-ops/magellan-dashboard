@@ -4,6 +4,7 @@
 """
 
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -15,14 +16,15 @@ from datetime import datetime, timedelta
 from unittest import mock
 
 import pandas as pd
+import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(HERE, ".."))
 
 import fetch_market_data as fmd  # noqa: E402
-import kr_diagnostics  # noqa: E402
 import kr_rates  # noqa: E402
+import krx_login  # noqa: E402
 from kr_session import KST, load_schedule  # noqa: E402
 
 TODAY = "20261214"
@@ -53,14 +55,16 @@ class FakeKrx:
     """KRX 대역. 시세는 실제처럼 20분 늦게 보인다(15:50 전에는 종가가 아님)."""
 
     def __init__(self, clock, flows=lambda t: -9618.4, seconds_per_table=80, holiday=False,
-                 top_ready="15:45"):
+                 top_ready="15:45", broken_from="23:59"):
         self.clock, self.flow_at, self.cost = clock, flows, seconds_per_table
-        self.holiday, self.top_ready = holiday, top_ready
+        self.holiday, self.top_ready, self.broken_from = holiday, top_ready, broken_from
         self.calls = 0
 
     def collect_flows(self, date):
         self.calls += 1
         self.clock.t += timedelta(seconds=3)
+        if self.clock.now() >= at(self.broken_from, date):
+            raise ValueError("Expecting value: line 13 column 1 (char 24)")
         if self.holiday:
             return None
         net = self.flow_at(self.clock.now())
@@ -97,10 +101,6 @@ class FakeKrx:
                         for m in ("kospi", "kosdaq")},
         }
 
-    def get_market_net_purchases_of_equities(self, start, end, market, investor):
-        ready = self.clock.now() >= at(self.top_ready, start)
-        return pd.DataFrame({"순매수거래대금": [1]} if ready else {})
-
     def ensure_business_day(self, date):
         if self.holiday:
             raise fmd.Holiday(date)
@@ -118,11 +118,10 @@ class RunCase(unittest.TestCase):
         self.krx = FakeKrx(self.clock, **krx_args)
         patches = {n: getattr(self.krx, n) for n in
                    ("collect_flows", "collect_tables", "index_closes", "ensure_business_day")}
-        patches.update(connect_krx=lambda: None, relogin=lambda: True, stock=self.krx)
-        self.log = io.StringIO()
+        patches.update(connect_krx=lambda clock: None, relogin=lambda: True)
         with mock.patch.multiple(fmd, **patches), \
                 mock.patch.object(kr_rates, "refresh_rates", lambda *a, **k: False), \
-                contextlib.redirect_stdout(self.log), \
+                contextlib.redirect_stdout(io.StringIO()), \
                 contextlib.redirect_stderr(io.StringIO()):
             return fmd.run(self.clock, self.dir, force=force, pull=lambda c: None)
 
@@ -208,7 +207,7 @@ class ScheduleBranches(RunCase):
 
     def test_csat_day_shifts_one_hour(self):
         self.run_at("15:40", day="20261119")
-        self.assertEqual(self.clock.slept[0], 57 * 60)  # 진단이 시작되는 16:37 까지
+        self.assertEqual(self.clock.slept[0], 67 * 60)
         self.assertEqual(self.read("index-kr.json")["snapshotAt"], "2026-11-19T16:47:00+09:00")
 
 
@@ -220,12 +219,22 @@ class SnapshotStability(RunCase):
         self.assertEqual(d["kospi"]["외국인"]["net"], -9618.4)
         self.assertEqual(d["snapshotCheck"], {"rounds": 2, "flowIdentical": True, "flowMaxDiff": 0.0})
 
-    def test_small_drift_is_accepted_at_the_end_and_recorded(self):
-        self.run_at("15:47", flows=lambda t: round(-9600 - t.minute - t.second / 60, 1))
-        check = self.read("market-flow.json")["snapshotCheck"]
-        self.assertFalse(check["flowIdentical"])
-        self.assertLessEqual(check["flowMaxDiff"], 30)
-        self.assertLessEqual(self.read("index-kr.json")["snapshotEndAt"], "2026-12-14T15:59:00+09:00")
+    def test_small_drift_is_saved_in_the_first_round(self):
+        """2026-12-15 재현: 1회차에 차이 3.5억원, 그 뒤로 KRX 가 비정상 응답만 준다."""
+        self.run_at("15:40", broken_from="15:54",
+                    flows=lambda t: -9618.4 if t < at("15:52") else -9614.9)
+        d = self.read("market-flow.json")
+        self.assertEqual(d["basis"], "regular_session")
+        self.assertEqual(d["snapshotCheck"], {"rounds": 1, "flowIdentical": False, "flowMaxDiff": 3.5})
+        self.assertEqual(d["kospi"]["외국인"]["net"], -9614.9)
+        self.assertLess(d["snapshotEndAt"], "2026-12-14T15:54:00+09:00")
+
+    def test_tolerance_boundary(self):
+        for drift, rounds in ((30.0, 1), (30.1, 2)):
+            self.run_at("15:47", flows=lambda t: -9000.0 if t < at("15:52") else -9000.0 + drift)
+            self.assertEqual(self.read("market-flow.json")["snapshotCheck"]["rounds"], rounds)
+            for n in self.files():
+                os.remove(os.path.join(self.dir, n))
 
     def test_large_drift_fails_without_saving(self):
         with self.assertRaises(fmd.CollectError):
@@ -243,58 +252,154 @@ class SnapshotStability(RunCase):
         self.assertEqual(self.files(), [])
 
 
-class Diagnostics(RunCase):
-    def test_logs_when_top10_first_appears(self):
-        self.run_at("15:40", top_ready="15:49")
-        lines = [l for l in self.log.getvalue().splitlines() if "종목 TOP10" in l]
-        first = next(l for l in lines if "새로 나옴" in l)
-        self.assertRegex(first, r"\[진단\] 15:49:\d\d .*KOSDAQ 개인 \(남은 0종\)")
-        self.assertIs(lines[-1], first)     # 다 나온 뒤에는 더 묻지 않는다
-        self.assertEqual(self.read("index-kr.json")["snapshotAt"], "2026-12-14T15:47:00+09:00")
+class KrxResponseLog(unittest.TestCase):
+    """KRX 가 JSON 이 아닌 응답을 줄 때 남기는 로그."""
+    ENV = {"KRX_ID": "magellan01", "KRX_PW": "p&ss+W0rd!"}
+    BLOCKED = ("\n" * 12 + "<html><head><title>서비스 이용 제한</title><script>var a='x';</script></head>"
+               "<body>magellan01 님, 접속이 제한되었습니다. p&amp;ss+W0rd! a.b@krx.co.kr 010-1234-5678 "
+               "JSESSIONID=AbC.12 your session expired " + "가" * 500 + "</body></html>")
 
-    def test_keeps_watching_until_1604_when_top10_is_late(self):
+    def setUp(self):
+        for p in (mock.patch.dict(os.environ, self.ENV), mock.patch.dict(krx_login._seen, clear=True),
+                  mock.patch.object(requests.Response, "json", requests.Response.json)):
+            p.start()
+            self.addCleanup(p.stop)
+        krx_login.log_bad_responses()
+
+    def parse(self, body, url="https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd;jsessionid=Zz9?mbrId=magellan01",
+              status=403):
+        r = requests.Response()
+        r.status_code, r.url, r._content = status, url, body.encode("utf-8")
+        r.headers["Content-Type"] = "text/html"
+        r.request = requests.Request("POST", url).prepare()
+        log = io.StringIO()
+        with contextlib.redirect_stderr(log):
+            try:
+                return r.json(), log.getvalue()
+            except ValueError as e:
+                return e, log.getvalue()
+
+    def test_logs_status_and_body_without_account_info(self):
+        error, log = self.parse(self.BLOCKED)
+        self.assertIn("line 13 column 1", str(error))   # 2026-12-15 과 같은 예외가 그대로 나간다
+        for text in ("HTTP 403 POST /comm/bldAttendant/getJsonData.cmd\n", "제목: 서비스 이용 제한",
+                     "접속이 제한되었습니다", "your session expired"):
+            self.assertIn(text, log)
+        for secret in ("magellan01", "W0rd", "@krx", "1234-5678", "AbC.12", "Zz9", "var a"):
+            self.assertNotIn(secret, log)
+        self.assertLess(len(log), 800)
+
+    def test_repeats_are_one_line(self):
+        self.parse(self.BLOCKED)
+        self.assertRegex(self.parse(self.BLOCKED)[1], r"^.*같은 응답 2번째.*\n$")
+
+    def test_plain_text_and_script_only_bodies(self):
+        self.assertIn("본문: LOGOUT", self.parse("LOGOUT", status=400)[1])
+        self.assertIn("location.href", self.parse("<script>location.href='/x'</script>")[1])
+
+    def test_silent_for_json_and_other_hosts(self):
+        self.assertEqual(self.parse('{"output": []}'), ({"output": []}, ""))
+        self.assertEqual(self.parse("<html>", url="https://example.com/krx.co.kr")[1], "")
+
+
+@unittest.skipUnless(importlib.util.find_spec("pykrx"), "pykrx 없음")
+class Relogin(unittest.TestCase):
+    """pykrx 의 실제 로그인 코드를 가짜 KRX 에 붙여 로그인 → relogin → 조회를 확인한다."""
+
+    def setUp(self):
+        self.alive, self.issued, self.broken_logins, self.used = None, 0, 0, []
+        env = mock.patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("KRX_ID", None), os.environ.pop("KRX_PW", None)
+        with contextlib.redirect_stdout(io.StringIO()):     # 계정 없이 불러와 접속하지 않게 한다
+            from pykrx.website.comm import auth, webio
+        self.auth, self.webio = auth, webio
+        os.environ.update(KRX_ID="id", KRX_PW="pw")
+        for p in (mock.patch.object(requests.Session, "request", self.krx),
+                  mock.patch.object(auth, "_auth_session", None),
+                  mock.patch.object(requests.Response, "json", requests.Response.json)):
+            p.start()
+            self.addCleanup(p.stop)
+        krx_login.log_bad_responses()
+
+    def krx(self, method, url, data=None, headers=None, **kwargs):
+        """같은 계정의 세션은 하나만 살아 있고, 죽은 세션으로 조회하면 HTML 을 준다."""
+        r = requests.Response()
+        r.status_code, r.url, r.request = 200, url, requests.Request(method, url).prepare()
+        body = "<html><title>KRX</title></html>"
+        session = sys._getframe(1).f_locals["self"]
+        if url == self.auth.LOGIN_URL:
+            if self.broken_logins:
+                self.broken_logins -= 1
+            elif self.alive and "skipDup" not in data:
+                body = '{"_error_code": "CD011"}'
+            else:
+                self.issued += 1
+                self.alive = f"S{self.issued}"
+                session.cookies.set("JSESSIONID", self.alive)
+                body = '{"_error_code": "CD001"}'
+        elif method == "POST":
+            self.used.append(headers["Cookie"])
+            if headers["Cookie"] == f"JSESSIONID={self.alive}":
+                body = '{"output": [1]}'
+        r._content = body.encode()
+        return r
+
+    def quiet(self, fn):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return fn()
+
+    def query(self):
+        class Api(self.webio.Post):
+            url = "https://data.krx.co.kr/comm/bldAttendant/getJsonData.cmd"
+        return Api().read(bld="x").json()
+
+    def test_login_relogin_query(self):
+        self.assertEqual(self.quiet(self.query), {"output": [1]})
+        self.assertTrue(self.quiet(krx_login.relogin))
+        self.assertEqual(self.quiet(self.query), {"output": [1]})
+        self.assertEqual(self.used, ["JSESSIONID=S1", "JSESSIONID=S2"])
+
+    def test_recovers_after_session_is_killed(self):
+        self.quiet(self.query)
+        self.alive = "다른 곳에서 로그인"
+        with self.assertRaises(ValueError):
+            self.quiet(self.query)
+        self.assertTrue(self.quiet(krx_login.relogin))
+        self.assertEqual(self.quiet(self.query), {"output": [1]})
+
+    def test_html_login_page_returns_false_then_recovers(self):
+        self.quiet(self.query)
+        self.broken_logins = 1
+        self.assertFalse(self.quiet(krx_login.relogin))
+        self.assertTrue(self.quiet(krx_login.relogin))
+
+
+class ConnectKrx(unittest.TestCase):
+    def connect(self, failures):
+        clock, tries = FakeClock(at("15:47")), []
+
+        def load(name, *args, **kwargs):
+            if name == "pykrx":
+                tries.append(name)
+                if len(tries) <= failures:
+                    raise ValueError("Expecting value: line 13 column 1")
+                return types.SimpleNamespace(stock="STOCK")
+            return real(name, *args, **kwargs)
+
+        real = __import__
+        with mock.patch.object(fmd, "stock", None), mock.patch("builtins.__import__", load), \
+                contextlib.redirect_stderr(io.StringIO()):
+            fmd.connect_krx(clock)
+            return fmd.stock, clock.slept
+
+    def test_retries_login(self):
+        self.assertEqual(self.connect(failures=2), ("STOCK", [30, 30]))
+
+    def test_gives_up_with_collect_error(self):
         with self.assertRaises(fmd.CollectError):
-            self.run_at("15:40", top_ready="16:02")
-        self.assertRegex(self.log.getvalue(), r"\[진단\] 16:02:\d\d 종목 TOP10 — 새로 나옴")
-        self.assertLess(self.clock.now(), at("16:05"))
-        self.assertEqual(self.files(), [])
-
-    def test_no_extra_wait_when_failure_is_not_about_top10(self):
-        with self.assertRaises(fmd.CollectError):
-            self.run_at("15:40", flows=lambda t: -9000.0 - t.minute * 100)
-        self.assertLessEqual(self.clock.now(), at("16:00"))
-
-    def compare_at(self, hhmm):
-        clock, log = FakeClock(at(hhmm)), io.StringIO()
-        krx = FakeKrx(clock, flows=lambda t: -9618.4 if t < at("16:11") else -9600.0)
-        prices = krx.collect_tables(TODAY)["prices"]
-        clock.t = at(hhmm)
-        fake = types.SimpleNamespace(
-            connect_krx=lambda: None, read_json=fmd.read_json, flow_diff=fmd.flow_diff,
-            collect_flows=krx.collect_flows,
-            fetch_prices=lambda d, m: {c: r for c, r in prices.items() if r[7] == m})
-        with contextlib.redirect_stdout(log):
-            kr_diagnostics.compare_after_close(clock, self.dir, fake)
-        return clock, log.getvalue()
-
-    def test_compares_every_two_minutes_until_1614(self):
-        self.run_at("15:47")
-        before = {n: self.read(n) for n in self.files()}
-        clock, log = self.compare_at("16:06")
-        self.assertEqual(log.count("── 16:"), 5)   # 16:06·08·10·12·14
-        self.assertEqual(log.count("수급 최대 차이 0.0억원"), 3)
-        self.assertIn("수급 최대 차이 18.4억원", log)
-        self.assertIn("종가가 다른 종목 0/2", log)
-        self.assertLess(clock.now(), at("16:15"))
-        self.assertEqual({n: self.read(n) for n in self.files()}, before)
-
-    def test_compares_once_at_1620(self):
-        self.run_at("15:47")
-        self.assertEqual(self.compare_at("16:20")[1].count("── 16:20"), 1)
-
-    def test_skips_other_hours_and_missing_files(self):
-        self.assertIn("마감 파일 없음", self.compare_at("16:06")[1])
-        self.assertIn("비교 시간대가 아님", self.compare_at("10:30")[1])
+            self.connect(failures=3)
 
 
 class TradingValueChange(unittest.TestCase):
