@@ -20,6 +20,22 @@
       "surprise": "+8.0%"
     },
     {
+      "date": "2026-12-17",
+      "dayOfWeek": "목",
+      "time": "BMO",
+      "country": "US",
+      "symbol": "ACN",
+      "name": "액센추어",
+      "marketCapRank": 40,
+      "quarter": "26Q3",
+      "epsForecast": "$3.93",
+      "epsActual": "$4.06",
+      "epsPreviousYoY": "$3.94",
+      "revenueForecast": "$18.66B",
+      "revenueActual": null,
+      "surprise": "+3.2%"
+    },
+    {
       "date": "2026-12-18",
       "dayOfWeek": "금",
       "time": "AMC",
