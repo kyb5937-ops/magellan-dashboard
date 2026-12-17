@@ -251,14 +251,14 @@
     },
     {
       "rank": 42,
-      "symbol": "096770",
-      "name": "SK이노베이션",
+      "symbol": "017670",
+      "name": "SK텔레콤",
       "market": "KOSPI"
     },
     {
       "rank": 43,
-      "symbol": "017670",
-      "name": "SK텔레콤",
+      "symbol": "096770",
+      "name": "SK이노베이션",
       "market": "KOSPI"
     },
     {
@@ -317,14 +317,14 @@
     },
     {
       "rank": 53,
-      "symbol": "307950",
-      "name": "현대오토에버",
+      "symbol": "180640",
+      "name": "한진칼",
       "market": "KOSPI"
     },
     {
       "rank": 54,
-      "symbol": "180640",
-      "name": "한진칼",
+      "symbol": "307950",
+      "name": "현대오토에버",
       "market": "KOSPI"
     },
     {
@@ -389,14 +389,14 @@
     },
     {
       "rank": 65,
-      "symbol": "443060",
-      "name": "HD현대마린솔루션",
+      "symbol": "259960",
+      "name": "크래프톤",
       "market": "KOSPI"
     },
     {
       "rank": 66,
-      "symbol": "259960",
-      "name": "크래프톤",
+      "symbol": "443060",
+      "name": "HD현대마린솔루션",
       "market": "KOSPI"
     },
     {
@@ -575,26 +575,26 @@
     },
     {
       "rank": 96,
-      "symbol": "271560",
-      "name": "오리온",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 97,
       "symbol": "047040",
       "name": "대우건설",
       "market": "KOSPI"
     },
     {
+      "rank": 97,
+      "symbol": "271560",
+      "name": "오리온",
+      "market": "KOSPI"
+    },
+    {
       "rank": 98,
-      "symbol": "377300",
-      "name": "카카오페이",
+      "symbol": "088980",
+      "name": "맥쿼리인프라",
       "market": "KOSPI"
     },
     {
       "rank": 99,
-      "symbol": "088980",
-      "name": "맥쿼리인프라",
+      "symbol": "377300",
+      "name": "카카오페이",
       "market": "KOSPI"
     },
     {
