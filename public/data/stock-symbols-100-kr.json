@@ -251,14 +251,14 @@
     },
     {
       "rank": 42,
-      "symbol": "017670",
-      "name": "SK텔레콤",
+      "symbol": "096770",
+      "name": "SK이노베이션",
       "market": "KOSPI"
     },
     {
       "rank": 43,
-      "symbol": "096770",
-      "name": "SK이노베이션",
+      "symbol": "017670",
+      "name": "SK텔레콤",
       "market": "KOSPI"
     },
     {
@@ -347,14 +347,14 @@
     },
     {
       "rank": 58,
-      "symbol": "277810",
-      "name": "레인보우로보틱스",
+      "symbol": "247540",
+      "name": "에코프로비엠",
       "market": "KOSDAQ"
     },
     {
       "rank": 59,
-      "symbol": "247540",
-      "name": "에코프로비엠",
+      "symbol": "277810",
+      "name": "레인보우로보틱스",
       "market": "KOSDAQ"
     },
     {
@@ -389,32 +389,32 @@
     },
     {
       "rank": 65,
-      "symbol": "259960",
-      "name": "크래프톤",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 66,
       "symbol": "443060",
       "name": "HD현대마린솔루션",
       "market": "KOSPI"
     },
     {
+      "rank": 66,
+      "symbol": "259960",
+      "name": "크래프톤",
+      "market": "KOSPI"
+    },
+    {
       "rank": 67,
+      "symbol": "000150",
+      "name": "두산",
+      "market": "KOSPI"
+    },
+    {
+      "rank": 68,
       "symbol": "003230",
       "name": "삼양식품",
       "market": "KOSPI"
     },
     {
-      "rank": 68,
+      "rank": 69,
       "symbol": "0126Z0",
       "name": "삼성에피스홀딩스",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 69,
-      "symbol": "000150",
-      "name": "두산",
       "market": "KOSPI"
     },
     {
@@ -425,14 +425,14 @@
     },
     {
       "rank": 71,
-      "symbol": "079550",
-      "name": "LIG디펜스앤에어로스페이스",
+      "symbol": "047050",
+      "name": "포스코인터내셔널",
       "market": "KOSPI"
     },
     {
       "rank": 72,
-      "symbol": "047050",
-      "name": "포스코인터내셔널",
+      "symbol": "079550",
+      "name": "LIG디펜스앤에어로스페이스",
       "market": "KOSPI"
     },
     {
@@ -497,14 +497,14 @@
     },
     {
       "rank": 83,
-      "symbol": "021240",
-      "name": "코웨이",
+      "symbol": "016360",
+      "name": "삼성증권",
       "market": "KOSPI"
     },
     {
       "rank": 84,
-      "symbol": "016360",
-      "name": "삼성증권",
+      "symbol": "021240",
+      "name": "코웨이",
       "market": "KOSPI"
     },
     {
