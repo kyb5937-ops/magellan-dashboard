@@ -1,101 +1,102 @@
 {
-  "date": "20261216",
-  "updatedAt": "2026-12-16T08:30:58Z",
-  "basis": "after_market_mixed",
-  "snapshotAt": "2026-12-16T16:05:37+09:00",
-  "snapshotEndAt": "2026-12-16T16:06:38+09:00",
-  "basisNote": "정규장 스냅샷 실패로 16:00 이후 수집한 비상용 값. 수급에 애프터마켓 체결이 섞일 수 있고, 종목 등락률은 16:20 이후 수집분부터 섞인다(KRX 시세 20분 지연)",
+  "date": "20261217",
+  "updatedAt": "2026-12-17T06:52:56Z",
+  "basis": "regular_session",
+  "snapshotAt": "2026-12-17T15:47:03+09:00",
+  "snapshotEndAt": "2026-12-17T15:52:56+09:00",
+  "basisNote": "정규장 기준(15:30 종가·KRX 정규장 투자자별 자료). 16:00 애프터마켓 체결 제외",
   "kospi": {
-    "value": 5039.69,
-    "change_pct": 0.59,
-    "change_pt": 29.65,
-    "prevClose": 5010.04,
-    "tradeDate": "2026-12-16"
+    "value": 5153.66,
+    "change_pct": 2.26,
+    "change_pt": 113.97,
+    "prevClose": 5039.69,
+    "tradeDate": "2026-12-17"
   },
   "kosdaq": {
-    "value": 732.52,
-    "change_pct": -1.08,
-    "change_pt": -8.0,
-    "prevClose": 740.52,
-    "tradeDate": "2026-12-16"
+    "value": 743.46,
+    "change_pct": 1.49,
+    "change_pt": 10.94,
+    "prevClose": 732.52,
+    "tradeDate": "2026-12-17"
   },
   "treasuryMorning": {
-    "date": "20261216",
-    "fetchedAt": "2026-12-16T16:06:38+09:00",
+    "date": "20261217",
+    "fetchedAt": "2026-12-17T15:52:56+09:00",
     "note": "오전 최종호가(오후값 판정용). 보고서에는 kr3y·kr10y 를 쓴다",
     "yields": {
-      "국고채 1년": 3.647,
-      "국고채 2년": 3.602,
-      "국고채 3년": 3.497,
-      "국고채 5년": 3.516,
-      "국고채 10년": 3.571,
-      "국고채 20년": 3.799,
-      "국고채 30년": 3.786,
-      "국민주택 1종 5년": 3.73,
+      "국고채 1년": 3.654,
+      "국고채 2년": 3.614,
+      "국고채 3년": 3.496,
+      "국고채 5년": 3.557,
+      "국고채 10년": 3.641,
+      "국고채 20년": 3.877,
+      "국고채 30년": 3.866,
+      "국민주택 1종 5년": 3.761,
       "회사채 AA-(무보증 3년)": 4.187,
-      "회사채 BBB- (무보증 3년)": 10.015
+      "회사채 BBB- (무보증 3년)": 10.016
     }
   },
   "kr3y": {
-    "value": 3.475,
-    "change_bp": -5.6,
-    "tradeDate": "20261216",
-    "session": "오후",
+    "value": 3.496,
+    "change_bp": 2.1,
+    "tradeDate": "20261217",
+    "session": "오전",
     "source": "KRX 장외 채권수익률",
-    "fetchedAt": "2026-12-16T16:28:10+09:00"
+    "fetchedAt": "2026-12-17T15:52:56+09:00"
   },
   "kr10y": {
-    "value": 3.573,
-    "change_bp": -1.5,
-    "tradeDate": "20261216",
-    "session": "오후",
+    "value": 3.641,
+    "change_bp": 6.8,
+    "tradeDate": "20261217",
+    "session": "오전",
     "source": "KRX 장외 채권수익률",
-    "fetchedAt": "2026-12-16T16:28:10+09:00"
+    "fetchedAt": "2026-12-17T15:52:56+09:00"
   },
   "usdkrw": {
-    "value": 1350.0,
-    "change": 5.6,
-    "prevClose": 1344.4,
-    "basis": "seoul_close_1530",
+    "value": 1344.88,
+    "change": -5.12,
+    "prevClose": 1350.0,
+    "basis": "yahoo_live",
     "prevBasis": "seoul_close_1530",
-    "source": "한국은행 ECOS 731Y003(원/달러 종가 15:30)",
-    "asOf": "2026-12-16T15:30:00+09:00",
-    "prevDate": "2026-12-15",
-    "fetchedAt": "2026-12-16T17:30:57+09:00"
+    "source": "Yahoo USDKRW=X",
+    "asOf": "2026-12-17T15:52:57+09:00",
+    "prevDate": "2026-12-16",
+    "fetchedAt": "2026-12-17T15:52:56+09:00"
   },
   "tradingValue": {
-    "tradeDate": "20261216",
+    "tradeDate": "20261217",
     "kospi": {
-      "value": 14.06,
-      "raw": 14055361646306,
-      "change_pct": null,
-      "prevRaw": null,
-      "prevDate": "20261215",
-      "prevBasis": null,
-      "changeNote": "당일 값이 정규장 기준이 아님(after_market_mixed) — 전일비 계산 안 함"
+      "value": 12.78,
+      "raw": 12776004746776,
+      "change_pct": -9.1,
+      "prevRaw": 14055361646306,
+      "prevDate": "20261216",
+      "prevBasis": "regular_session",
+      "changeNote": "전일값은 git 기록에서 가져온 16:06 커밋 값"
     },
     "kosdaq": {
-      "value": 7.38,
-      "raw": 7377221956233,
-      "change_pct": null,
-      "prevRaw": null,
-      "prevDate": "20261215",
-      "prevBasis": null,
-      "changeNote": "당일 값이 정규장 기준이 아님(after_market_mixed) — 전일비 계산 안 함"
-    }
+      "value": 7.0,
+      "raw": 6997843802255,
+      "change_pct": -5.1,
+      "prevRaw": 7377221956233,
+      "prevDate": "20261216",
+      "prevBasis": "regular_session",
+      "changeNote": "전일값은 git 기록에서 가져온 16:06 커밋 값"
+    },
+    "basis": "regular_session"
   },
   "breadth": {
-    "tradeDate": "20261216",
+    "tradeDate": "20261217",
     "kospi": {
-      "up": 299,
-      "down": 562,
-      "flat": 73,
+      "up": 575,
+      "down": 287,
+      "flat": 72,
       "total": 934
     },
     "kosdaq": {
-      "up": 613,
-      "down": 1055,
-      "flat": 169,
+      "up": 867,
+      "down": 778,
+      "flat": 192,
       "total": 1837
     }
   }
