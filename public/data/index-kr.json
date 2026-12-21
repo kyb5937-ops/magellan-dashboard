@@ -1,100 +1,100 @@
 {
-  "date": "20261218",
-  "updatedAt": "2026-12-18T08:31:02Z",
+  "date": "20261221",
+  "updatedAt": "2026-12-21T06:52:59Z",
   "basis": "regular_session",
-  "snapshotAt": "2026-12-18T15:47:02+09:00",
-  "snapshotEndAt": "2026-12-18T15:52:59+09:00",
+  "snapshotAt": "2026-12-21T15:47:03+09:00",
+  "snapshotEndAt": "2026-12-21T15:52:59+09:00",
   "basisNote": "정규장 기준(15:30 종가·KRX 정규장 투자자별 자료). 16:00 애프터마켓 체결 제외",
   "kospi": {
-    "value": 5150.48,
-    "change_pct": -0.06,
-    "change_pt": -3.18,
-    "prevClose": 5153.66,
-    "tradeDate": "2026-12-18"
+    "value": 5290.34,
+    "change_pct": 2.72,
+    "change_pt": 139.86,
+    "prevClose": 5150.48,
+    "tradeDate": "2026-12-21"
   },
   "kosdaq": {
-    "value": 746.92,
-    "change_pct": 0.47,
-    "change_pt": 3.46,
-    "prevClose": 743.46,
-    "tradeDate": "2026-12-18"
+    "value": 759.19,
+    "change_pct": 1.64,
+    "change_pt": 12.27,
+    "prevClose": 746.92,
+    "tradeDate": "2026-12-21"
   },
   "treasuryMorning": {
-    "date": "20261218",
-    "fetchedAt": "2026-12-18T15:52:59+09:00",
+    "date": "20261221",
+    "fetchedAt": "2026-12-21T15:52:59+09:00",
     "note": "오전 최종호가(오후값 판정용). 보고서에는 kr3y·kr10y 를 쓴다",
     "yields": {
-      "국고채 1년": 3.676,
-      "국고채 2년": 3.645,
-      "국고채 3년": 3.549,
-      "국고채 5년": 3.612,
-      "국고채 10년": 3.682,
-      "국고채 20년": 3.886,
-      "국고채 30년": 3.877,
+      "국고채 1년": 3.673,
+      "국고채 2년": 3.633,
+      "국고채 3년": 3.541,
+      "국고채 5년": 3.613,
+      "국고채 10년": 3.673,
+      "국고채 20년": 3.89,
+      "국고채 30년": 3.875,
       "국민주택 1종 5년": 3.808,
-      "회사채 AA-(무보증 3년)": 4.237,
-      "회사채 BBB- (무보증 3년)": 10.059
+      "회사채 AA-(무보증 3년)": 4.222,
+      "회사채 BBB- (무보증 3년)": 10.041
     }
   },
   "kr3y": {
-    "value": 3.543,
-    "change_bp": 3.3,
-    "tradeDate": "20261218",
-    "session": "오후",
+    "value": 3.541,
+    "change_bp": -0.2,
+    "tradeDate": "20261221",
+    "session": "오전",
     "source": "KRX 장외 채권수익률",
-    "fetchedAt": "2026-12-18T16:30:09+09:00"
+    "fetchedAt": "2026-12-21T15:52:59+09:00"
   },
   "kr10y": {
-    "value": 3.677,
-    "change_bp": 3.2,
-    "tradeDate": "20261218",
-    "session": "오후",
+    "value": 3.673,
+    "change_bp": -0.4,
+    "tradeDate": "20261221",
+    "session": "오전",
     "source": "KRX 장외 채권수익률",
-    "fetchedAt": "2026-12-18T16:30:09+09:00"
+    "fetchedAt": "2026-12-21T15:52:59+09:00"
   },
   "usdkrw": {
-    "value": 1338.1,
-    "change": -6.7,
-    "prevClose": 1344.8,
-    "basis": "seoul_close_1530",
+    "value": 1332.64,
+    "change": -5.46,
+    "prevClose": 1338.1,
+    "basis": "yahoo_live",
     "prevBasis": "seoul_close_1530",
-    "source": "한국은행 ECOS 731Y003(원/달러 종가 15:30)",
-    "asOf": "2026-12-18T15:30:00+09:00",
-    "prevDate": "2026-12-17",
-    "fetchedAt": "2026-12-18T17:31:01+09:00"
+    "source": "Yahoo USDKRW=X",
+    "asOf": "2026-12-21T15:52:49+09:00",
+    "prevDate": "2026-12-18",
+    "fetchedAt": "2026-12-21T15:52:59+09:00"
   },
   "tradingValue": {
-    "tradeDate": "20261218",
+    "tradeDate": "20261221",
     "kospi": {
-      "value": 15.63,
-      "raw": 15634452694331,
-      "change_pct": 22.4,
-      "prevRaw": 12776004746776,
-      "prevDate": "20261217",
+      "value": 14.52,
+      "raw": 14524558564405,
+      "change_pct": -7.1,
+      "prevRaw": 15634452694331,
+      "prevDate": "20261218",
       "prevBasis": "regular_session"
     },
     "kosdaq": {
-      "value": 7.69,
-      "raw": 7686505178606,
-      "change_pct": 9.8,
-      "prevRaw": 6997843802255,
-      "prevDate": "20261217",
+      "value": 8.69,
+      "raw": 8690709342699,
+      "change_pct": 13.1,
+      "prevRaw": 7686505178606,
+      "prevDate": "20261218",
       "prevBasis": "regular_session"
     },
     "basis": "regular_session"
   },
   "breadth": {
-    "tradeDate": "20261218",
+    "tradeDate": "20261221",
     "kospi": {
-      "up": 389,
-      "down": 468,
-      "flat": 77,
+      "up": 576,
+      "down": 286,
+      "flat": 72,
       "total": 934
     },
     "kosdaq": {
-      "up": 936,
-      "down": 716,
-      "flat": 186,
+      "up": 1080,
+      "down": 578,
+      "flat": 180,
       "total": 1838
     }
   }
