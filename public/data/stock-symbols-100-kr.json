@@ -161,8 +161,8 @@
     },
     {
       "rank": 27,
-      "symbol": "138040",
-      "name": "메리츠금융지주",
+      "symbol": "316140",
+      "name": "우리금융지주",
       "market": "KOSPI"
     },
     {
@@ -173,20 +173,20 @@
     },
     {
       "rank": 29,
-      "symbol": "316140",
-      "name": "우리금융지주",
+      "symbol": "138040",
+      "name": "메리츠금융지주",
       "market": "KOSPI"
     },
     {
       "rank": 30,
-      "symbol": "010130",
-      "name": "고려아연",
+      "symbol": "298040",
+      "name": "효성중공업",
       "market": "KOSPI"
     },
     {
       "rank": 31,
-      "symbol": "298040",
-      "name": "효성중공업",
+      "symbol": "010130",
+      "name": "고려아연",
       "market": "KOSPI"
     },
     {
@@ -245,14 +245,14 @@
     },
     {
       "rank": 41,
-      "symbol": "096770",
-      "name": "SK이노베이션",
+      "symbol": "017670",
+      "name": "SK텔레콤",
       "market": "KOSPI"
     },
     {
       "rank": 42,
-      "symbol": "017670",
-      "name": "SK텔레콤",
+      "symbol": "096770",
+      "name": "SK이노베이션",
       "market": "KOSPI"
     },
     {
@@ -287,14 +287,14 @@
     },
     {
       "rank": 48,
-      "symbol": "035720",
-      "name": "카카오",
+      "symbol": "272210",
+      "name": "한화시스템",
       "market": "KOSPI"
     },
     {
       "rank": 49,
-      "symbol": "272210",
-      "name": "한화시스템",
+      "symbol": "035720",
+      "name": "카카오",
       "market": "KOSPI"
     },
     {
@@ -353,15 +353,15 @@
     },
     {
       "rank": 59,
-      "symbol": "247540",
-      "name": "에코프로비엠",
-      "market": "KOSDAQ"
-    },
-    {
-      "rank": 60,
       "symbol": "047810",
       "name": "한국항공우주",
       "market": "KOSPI"
+    },
+    {
+      "rank": 60,
+      "symbol": "247540",
+      "name": "에코프로비엠",
+      "market": "KOSDAQ"
     },
     {
       "rank": 61,
@@ -383,32 +383,32 @@
     },
     {
       "rank": 64,
-      "symbol": "079550",
-      "name": "LIG디펜스앤에어로스페이스",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 65,
       "symbol": "086520",
       "name": "에코프로",
       "market": "KOSDAQ"
     },
     {
-      "rank": 66,
-      "symbol": "000150",
-      "name": "두산",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 67,
+      "rank": 65,
       "symbol": "064400",
       "name": "LG씨엔에스",
       "market": "KOSPI"
     },
     {
-      "rank": 68,
+      "rank": 66,
+      "symbol": "079550",
+      "name": "LIG디펜스앤에어로스페이스",
+      "market": "KOSPI"
+    },
+    {
+      "rank": 67,
       "symbol": "000720",
       "name": "현대건설",
+      "market": "KOSPI"
+    },
+    {
+      "rank": 68,
+      "symbol": "000150",
+      "name": "두산",
       "market": "KOSPI"
     },
     {
@@ -449,8 +449,8 @@
     },
     {
       "rank": 75,
-      "symbol": "011070",
-      "name": "LG이노텍",
+      "symbol": "161390",
+      "name": "한국타이어앤테크놀로지",
       "market": "KOSPI"
     },
     {
@@ -461,14 +461,14 @@
     },
     {
       "rank": 77,
-      "symbol": "064350",
-      "name": "현대로템",
+      "symbol": "011070",
+      "name": "LG이노텍",
       "market": "KOSPI"
     },
     {
       "rank": 78,
-      "symbol": "161390",
-      "name": "한국타이어앤테크놀로지",
+      "symbol": "064350",
+      "name": "현대로템",
       "market": "KOSPI"
     },
     {
@@ -491,27 +491,27 @@
     },
     {
       "rank": 82,
-      "symbol": "036930",
-      "name": "주성엔지니어링",
-      "market": "KOSDAQ"
-    },
-    {
-      "rank": 83,
       "symbol": "326030",
       "name": "SK바이오팜",
       "market": "KOSPI"
     },
     {
-      "rank": 84,
+      "rank": 83,
       "symbol": "000500",
       "name": "가온전선",
       "market": "KOSPI"
     },
     {
-      "rank": 85,
+      "rank": 84,
       "symbol": "021240",
       "name": "코웨이",
       "market": "KOSPI"
+    },
+    {
+      "rank": 85,
+      "symbol": "036930",
+      "name": "주성엔지니어링",
+      "market": "KOSDAQ"
     },
     {
       "rank": 86,
@@ -587,21 +587,21 @@
     },
     {
       "rank": 98,
-      "symbol": "000250",
-      "name": "삼천당제약",
-      "market": "KOSDAQ"
-    },
-    {
-      "rank": 99,
       "symbol": "241560",
       "name": "두산밥캣",
       "market": "KOSPI"
     },
     {
-      "rank": 100,
+      "rank": 99,
       "symbol": "377300",
       "name": "카카오페이",
       "market": "KOSPI"
+    },
+    {
+      "rank": 100,
+      "symbol": "000250",
+      "name": "삼천당제약",
+      "market": "KOSDAQ"
     }
   ]
 }
