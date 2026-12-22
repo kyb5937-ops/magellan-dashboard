@@ -287,14 +287,14 @@
     },
     {
       "rank": 48,
-      "symbol": "272210",
-      "name": "한화시스템",
+      "symbol": "035720",
+      "name": "카카오",
       "market": "KOSPI"
     },
     {
       "rank": 49,
-      "symbol": "035720",
-      "name": "카카오",
+      "symbol": "272210",
+      "name": "한화시스템",
       "market": "KOSPI"
     },
     {
@@ -353,15 +353,15 @@
     },
     {
       "rank": 59,
-      "symbol": "047810",
-      "name": "한국항공우주",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 60,
       "symbol": "247540",
       "name": "에코프로비엠",
       "market": "KOSDAQ"
+    },
+    {
+      "rank": 60,
+      "symbol": "047810",
+      "name": "한국항공우주",
+      "market": "KOSPI"
     },
     {
       "rank": 61,
