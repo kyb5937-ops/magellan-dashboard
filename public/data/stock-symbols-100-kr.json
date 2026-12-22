@@ -161,14 +161,14 @@
     },
     {
       "rank": 27,
-      "symbol": "005490",
-      "name": "POSCO홀딩스",
+      "symbol": "138040",
+      "name": "메리츠금융지주",
       "market": "KOSPI"
     },
     {
       "rank": 28,
-      "symbol": "138040",
-      "name": "메리츠금융지주",
+      "symbol": "005490",
+      "name": "POSCO홀딩스",
       "market": "KOSPI"
     },
     {
@@ -383,26 +383,26 @@
     },
     {
       "rank": 64,
-      "symbol": "086520",
-      "name": "에코프로",
-      "market": "KOSDAQ"
-    },
-    {
-      "rank": 65,
       "symbol": "079550",
       "name": "LIG디펜스앤에어로스페이스",
       "market": "KOSPI"
     },
     {
+      "rank": 65,
+      "symbol": "086520",
+      "name": "에코프로",
+      "market": "KOSDAQ"
+    },
+    {
       "rank": 66,
-      "symbol": "064400",
-      "name": "LG씨엔에스",
+      "symbol": "000150",
+      "name": "두산",
       "market": "KOSPI"
     },
     {
       "rank": 67,
-      "symbol": "000150",
-      "name": "두산",
+      "symbol": "064400",
+      "name": "LG씨엔에스",
       "market": "KOSPI"
     },
     {
@@ -461,14 +461,14 @@
     },
     {
       "rank": 77,
-      "symbol": "161390",
-      "name": "한국타이어앤테크놀로지",
+      "symbol": "064350",
+      "name": "현대로템",
       "market": "KOSPI"
     },
     {
       "rank": 78,
-      "symbol": "064350",
-      "name": "현대로템",
+      "symbol": "161390",
+      "name": "한국타이어앤테크놀로지",
       "market": "KOSPI"
     },
     {
@@ -491,15 +491,15 @@
     },
     {
       "rank": 82,
-      "symbol": "326030",
-      "name": "SK바이오팜",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 83,
       "symbol": "036930",
       "name": "주성엔지니어링",
       "market": "KOSDAQ"
+    },
+    {
+      "rank": 83,
+      "symbol": "326030",
+      "name": "SK바이오팜",
+      "market": "KOSPI"
     },
     {
       "rank": 84,
