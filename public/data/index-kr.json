@@ -1,6 +1,6 @@
 {
   "date": "20261223",
-  "updatedAt": "2026-12-23T07:35:29Z",
+  "updatedAt": "2026-12-23T08:30:53Z",
   "basis": "regular_session",
   "snapshotAt": "2026-12-23T15:47:04+09:00",
   "snapshotEndAt": "2026-12-23T15:53:01+09:00",
@@ -53,15 +53,15 @@
     "fetchedAt": "2026-12-23T16:35:26+09:00"
   },
   "usdkrw": {
-    "value": 1340.08,
-    "change": 0.78,
+    "value": 1338.9,
+    "change": -0.4,
     "prevClose": 1339.3,
-    "basis": "yahoo_live",
+    "basis": "seoul_close_1530",
     "prevBasis": "seoul_close_1530",
-    "source": "Yahoo USDKRW=X",
-    "asOf": "2026-12-23T16:35:27+09:00",
+    "source": "한국은행 ECOS 731Y003(원/달러 종가 15:30)",
+    "asOf": "2026-12-23T15:30:00+09:00",
     "prevDate": "2026-12-22",
-    "fetchedAt": "2026-12-23T16:35:26+09:00"
+    "fetchedAt": "2026-12-23T17:30:53+09:00"
   },
   "tradingValue": {
     "tradeDate": "20261223",
