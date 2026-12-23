@@ -1,101 +1,101 @@
 {
-  "date": "20261222",
-  "updatedAt": "2026-12-22T08:30:57Z",
+  "date": "20261223",
+  "updatedAt": "2026-12-23T06:53:01Z",
   "basis": "regular_session",
-  "snapshotAt": "2026-12-22T15:47:03+09:00",
-  "snapshotEndAt": "2026-12-22T15:53:13+09:00",
+  "snapshotAt": "2026-12-23T15:47:04+09:00",
+  "snapshotEndAt": "2026-12-23T15:53:01+09:00",
   "basisNote": "정규장 기준(15:30 종가·KRX 정규장 투자자별 자료). 16:00 애프터마켓 체결 제외",
   "kospi": {
-    "value": 5173.41,
-    "change_pct": -2.21,
-    "change_pt": -116.93,
-    "prevClose": 5290.34,
-    "tradeDate": "2026-12-22"
+    "value": 5223.44,
+    "change_pct": 0.97,
+    "change_pt": 50.03,
+    "prevClose": 5173.41,
+    "tradeDate": "2026-12-23"
   },
   "kosdaq": {
-    "value": 744.27,
-    "change_pct": -1.97,
-    "change_pt": -14.92,
-    "prevClose": 759.19,
-    "tradeDate": "2026-12-22"
+    "value": 740.53,
+    "change_pct": -0.5,
+    "change_pt": -3.74,
+    "prevClose": 744.27,
+    "tradeDate": "2026-12-23"
   },
   "treasuryMorning": {
-    "date": "20261222",
-    "fetchedAt": "2026-12-22T15:53:13+09:00",
+    "date": "20261223",
+    "fetchedAt": "2026-12-23T15:53:01+09:00",
     "note": "오전 최종호가(오후값 판정용). 보고서에는 kr3y·kr10y 를 쓴다",
     "yields": {
-      "국고채 1년": 3.669,
-      "국고채 2년": 3.602,
-      "국고채 3년": 3.521,
-      "국고채 5년": 3.608,
-      "국고채 10년": 3.684,
-      "국고채 20년": 3.889,
-      "국고채 30년": 3.855,
-      "국민주택 1종 5년": 3.807,
-      "회사채 AA-(무보증 3년)": 4.207,
-      "회사채 BBB- (무보증 3년)": 10.026
+      "국고채 1년": 3.657,
+      "국고채 2년": 3.572,
+      "국고채 3년": 3.483,
+      "국고채 5년": 3.574,
+      "국고채 10년": 3.679,
+      "국고채 20년": 3.861,
+      "국고채 30년": 3.836,
+      "국민주택 1종 5년": 3.772,
+      "회사채 AA-(무보증 3년)": 4.165,
+      "회사채 BBB- (무보증 3년)": 9.99
     }
   },
   "kr3y": {
-    "value": 3.475,
-    "change_bp": -5.3,
-    "tradeDate": "20261222",
-    "session": "오후",
+    "value": 3.483,
+    "change_bp": 0.8,
+    "tradeDate": "20261223",
+    "session": "오전",
     "source": "KRX 장외 채권수익률",
-    "fetchedAt": "2026-12-22T16:27:24+09:00"
+    "fetchedAt": "2026-12-23T15:53:01+09:00"
   },
   "kr10y": {
-    "value": 3.651,
-    "change_bp": -2.0,
-    "tradeDate": "20261222",
-    "session": "오후",
+    "value": 3.679,
+    "change_bp": 2.8,
+    "tradeDate": "20261223",
+    "session": "오전",
     "source": "KRX 장외 채권수익률",
-    "fetchedAt": "2026-12-22T16:27:24+09:00"
+    "fetchedAt": "2026-12-23T15:53:01+09:00"
   },
   "usdkrw": {
-    "value": 1339.3,
-    "change": 6.9,
-    "prevClose": 1332.4,
-    "basis": "seoul_close_1530",
+    "value": 1339.18,
+    "change": -0.12,
+    "prevClose": 1339.3,
+    "basis": "yahoo_live",
     "prevBasis": "seoul_close_1530",
-    "source": "한국은행 ECOS 731Y003(원/달러 종가 15:30)",
-    "asOf": "2026-12-22T15:30:00+09:00",
-    "prevDate": "2026-12-21",
-    "fetchedAt": "2026-12-22T17:30:56+09:00"
+    "source": "Yahoo USDKRW=X",
+    "asOf": "2026-12-23T15:52:57+09:00",
+    "prevDate": "2026-12-22",
+    "fetchedAt": "2026-12-23T15:53:01+09:00"
   },
   "tradingValue": {
-    "tradeDate": "20261222",
+    "tradeDate": "20261223",
     "kospi": {
-      "value": 11.31,
-      "raw": 11308124520451,
-      "change_pct": -22.1,
-      "prevRaw": 14524558564405,
-      "prevDate": "20261221",
+      "value": 11.98,
+      "raw": 11979523649204,
+      "change_pct": 5.9,
+      "prevRaw": 11308124520451,
+      "prevDate": "20261222",
       "prevBasis": "regular_session"
     },
     "kosdaq": {
-      "value": 7.03,
-      "raw": 7026772378632,
-      "change_pct": -19.1,
-      "prevRaw": 8690709342699,
-      "prevDate": "20261221",
+      "value": 7.02,
+      "raw": 7019593590049,
+      "change_pct": -0.1,
+      "prevRaw": 7026772378632,
+      "prevDate": "20261222",
       "prevBasis": "regular_session"
     },
     "basis": "regular_session"
   },
   "breadth": {
-    "tradeDate": "20261222",
+    "tradeDate": "20261223",
     "kospi": {
-      "up": 486,
-      "down": 377,
-      "flat": 71,
+      "up": 682,
+      "down": 190,
+      "flat": 62,
       "total": 934
     },
     "kosdaq": {
-      "up": 578,
-      "down": 1069,
-      "flat": 192,
-      "total": 1839
+      "up": 788,
+      "down": 866,
+      "flat": 186,
+      "total": 1840
     }
   }
 }
