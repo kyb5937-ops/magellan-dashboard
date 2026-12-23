@@ -1,46 +1,46 @@
 {
-  "date": "2026-12-22",
-  "updatedAt": "2026-12-23T01:22:48Z",
+  "date": "2026-12-23",
+  "updatedAt": "2026-12-23T21:40:23Z",
   "sp500": {
-    "value": 7318.07,
-    "change_pct": -0.42,
-    "change_pt": -31.09,
-    "prevClose": 7349.16,
+    "value": 7378.44,
+    "change_pct": 0.82,
+    "change_pt": 60.37,
+    "prevClose": 7318.07,
     "source": "eodhd",
-    "tradeDate": "2026-12-22"
+    "tradeDate": "2026-12-23"
   },
   "nasdaq": {
-    "value": 24745.98,
-    "change_pct": -1.08,
-    "change_pt": -271.3,
-    "prevClose": 25017.28,
+    "value": 25028.96,
+    "change_pct": 1.14,
+    "change_pt": 282.98,
+    "prevClose": 24745.98,
     "source": "eodhd",
-    "tradeDate": "2026-12-22"
+    "tradeDate": "2026-12-23"
   },
   "dow": {
-    "value": 49781.23,
-    "change_pct": -0.04,
-    "change_pt": -18.6,
-    "prevClose": 49799.83,
+    "value": 50106.46,
+    "change_pct": 0.65,
+    "change_pt": 325.23,
+    "prevClose": 49781.23,
     "source": "eodhd",
-    "tradeDate": "2026-12-22"
+    "tradeDate": "2026-12-23"
   },
   "sox": {
-    "value": 9662.63,
-    "change_pct": -4.57,
-    "change_pt": -462.99,
-    "prevClose": 10125.62,
+    "value": 9831.26,
+    "change_pct": 1.75,
+    "change_pt": 168.63,
+    "prevClose": 9662.64,
     "source": "eodhd",
-    "tradeDate": "2026-12-22"
+    "tradeDate": "2026-12-23"
   },
   "us2y": {
-    "value": 4.85,
-    "change_bp": -1.0,
-    "tradeDate": "2026-12-22"
+    "value": 4.86,
+    "change_bp": 1.0,
+    "tradeDate": "2026-12-23"
   },
   "us10y": {
-    "value": 5.02,
-    "change_bp": 0.0,
-    "tradeDate": "2026-12-22"
+    "value": 5.03,
+    "change_bp": 1.0,
+    "tradeDate": "2026-12-23"
   }
 }
