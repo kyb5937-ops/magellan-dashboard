@@ -77,14 +77,14 @@
     },
     {
       "rank": 13,
-      "symbol": "055550",
-      "name": "신한지주",
+      "symbol": "012330",
+      "name": "현대모비스",
       "market": "KOSPI"
     },
     {
       "rank": 14,
-      "symbol": "012330",
-      "name": "현대모비스",
+      "symbol": "055550",
+      "name": "신한지주",
       "market": "KOSPI"
     },
     {
@@ -149,38 +149,38 @@
     },
     {
       "rank": 25,
-      "symbol": "018260",
-      "name": "삼성에스디에스",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 26,
       "symbol": "011200",
       "name": "HMM",
       "market": "KOSPI"
     },
     {
-      "rank": 27,
+      "rank": 26,
       "symbol": "138040",
       "name": "메리츠금융지주",
       "market": "KOSPI"
     },
     {
+      "rank": 27,
+      "symbol": "018260",
+      "name": "삼성에스디에스",
+      "market": "KOSPI"
+    },
+    {
       "rank": 28,
+      "symbol": "010130",
+      "name": "고려아연",
+      "market": "KOSPI"
+    },
+    {
+      "rank": 29,
       "symbol": "316140",
       "name": "우리금융지주",
       "market": "KOSPI"
     },
     {
-      "rank": 29,
+      "rank": 30,
       "symbol": "005490",
       "name": "POSCO홀딩스",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 30,
-      "symbol": "010130",
-      "name": "고려아연",
       "market": "KOSPI"
     },
     {
@@ -389,32 +389,32 @@
     },
     {
       "rank": 65,
+      "symbol": "047050",
+      "name": "포스코인터내셔널",
+      "market": "KOSPI"
+    },
+    {
+      "rank": 66,
       "symbol": "079550",
       "name": "LIG디펜스앤에어로스페이스",
       "market": "KOSPI"
     },
     {
-      "rank": 66,
+      "rank": 67,
       "symbol": "086520",
       "name": "에코프로",
       "market": "KOSDAQ"
     },
     {
-      "rank": 67,
+      "rank": 68,
       "symbol": "064400",
       "name": "LG씨엔에스",
       "market": "KOSPI"
     },
     {
-      "rank": 68,
+      "rank": 69,
       "symbol": "000150",
       "name": "두산",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 69,
-      "symbol": "047050",
-      "name": "포스코인터내셔널",
       "market": "KOSPI"
     },
     {
@@ -497,20 +497,20 @@
     },
     {
       "rank": 83,
+      "symbol": "078930",
+      "name": "GS",
+      "market": "KOSPI"
+    },
+    {
+      "rank": 84,
       "symbol": "000500",
       "name": "가온전선",
       "market": "KOSPI"
     },
     {
-      "rank": 84,
+      "rank": 85,
       "symbol": "021240",
       "name": "코웨이",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 85,
-      "symbol": "078930",
-      "name": "GS",
       "market": "KOSPI"
     },
     {
@@ -581,14 +581,14 @@
     },
     {
       "rank": 97,
-      "symbol": "241560",
-      "name": "두산밥캣",
+      "symbol": "271560",
+      "name": "오리온",
       "market": "KOSPI"
     },
     {
       "rank": 98,
-      "symbol": "271560",
-      "name": "오리온",
+      "symbol": "241560",
+      "name": "두산밥캣",
       "market": "KOSPI"
     },
     {
