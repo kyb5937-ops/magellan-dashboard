@@ -167,14 +167,14 @@
     },
     {
       "rank": 28,
-      "symbol": "316140",
-      "name": "우리금융지주",
+      "symbol": "005490",
+      "name": "POSCO홀딩스",
       "market": "KOSPI"
     },
     {
       "rank": 29,
-      "symbol": "005490",
-      "name": "POSCO홀딩스",
+      "symbol": "316140",
+      "name": "우리금융지주",
       "market": "KOSPI"
     },
     {
@@ -221,14 +221,14 @@
     },
     {
       "rank": 37,
-      "symbol": "003550",
-      "name": "LG",
+      "symbol": "033780",
+      "name": "KT&G",
       "market": "KOSPI"
     },
     {
       "rank": 38,
-      "symbol": "033780",
-      "name": "KT&G",
+      "symbol": "003550",
+      "name": "LG",
       "market": "KOSPI"
     },
     {
@@ -407,20 +407,20 @@
     },
     {
       "rank": 68,
+      "symbol": "000150",
+      "name": "두산",
+      "market": "KOSPI"
+    },
+    {
+      "rank": 69,
       "symbol": "086520",
       "name": "에코프로",
       "market": "KOSDAQ"
     },
     {
-      "rank": 69,
+      "rank": 70,
       "symbol": "047050",
       "name": "포스코인터내셔널",
-      "market": "KOSPI"
-    },
-    {
-      "rank": 70,
-      "symbol": "000150",
-      "name": "두산",
       "market": "KOSPI"
     },
     {
@@ -455,14 +455,14 @@
     },
     {
       "rank": 76,
-      "symbol": "064350",
-      "name": "현대로템",
+      "symbol": "161390",
+      "name": "한국타이어앤테크놀로지",
       "market": "KOSPI"
     },
     {
       "rank": 77,
-      "symbol": "161390",
-      "name": "한국타이어앤테크놀로지",
+      "symbol": "064350",
+      "name": "현대로템",
       "market": "KOSPI"
     },
     {
@@ -491,14 +491,14 @@
     },
     {
       "rank": 82,
-      "symbol": "000500",
-      "name": "가온전선",
+      "symbol": "039490",
+      "name": "키움증권",
       "market": "KOSPI"
     },
     {
       "rank": 83,
-      "symbol": "078930",
-      "name": "GS",
+      "symbol": "000500",
+      "name": "가온전선",
       "market": "KOSPI"
     },
     {
@@ -509,8 +509,8 @@
     },
     {
       "rank": 85,
-      "symbol": "039490",
-      "name": "키움증권",
+      "symbol": "078930",
+      "name": "GS",
       "market": "KOSPI"
     },
     {
