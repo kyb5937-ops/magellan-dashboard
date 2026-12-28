@@ -1,6 +1,6 @@
 {
   "date": "20261228",
-  "updatedAt": "2026-12-28T07:20:50Z",
+  "updatedAt": "2026-12-28T07:32:19Z",
   "basis": "after_market_mixed",
   "snapshotAt": "2026-12-28T16:05:36+09:00",
   "snapshotEndAt": "2026-12-28T16:07:02+09:00",
@@ -37,31 +37,31 @@
     }
   },
   "kr3y": {
-    "value": 3.464,
-    "change_bp": 0.8,
+    "value": 3.47,
+    "change_bp": 1.4,
     "tradeDate": "20261228",
-    "session": "오전",
+    "session": "오후",
     "source": "KRX 장외 채권수익률",
-    "fetchedAt": "2026-12-28T16:20:45+09:00"
+    "fetchedAt": "2026-12-28T16:32:17+09:00"
   },
   "kr10y": {
-    "value": 3.638,
-    "change_bp": -0.4,
+    "value": 3.627,
+    "change_bp": -1.5,
     "tradeDate": "20261228",
-    "session": "오전",
+    "session": "오후",
     "source": "KRX 장외 채권수익률",
-    "fetchedAt": "2026-12-28T16:20:45+09:00"
+    "fetchedAt": "2026-12-28T16:32:17+09:00"
   },
   "usdkrw": {
-    "value": 1339.18,
-    "change": 5.08,
+    "value": 1337.88,
+    "change": 3.78,
     "prevClose": 1334.1,
     "basis": "yahoo_live",
     "prevBasis": "seoul_close_1530",
     "source": "Yahoo USDKRW=X",
-    "asOf": "2026-12-28T16:20:44+09:00",
+    "asOf": "2026-12-28T16:32:18+09:00",
     "prevDate": "2026-12-25",
-    "fetchedAt": "2026-12-28T16:20:45+09:00"
+    "fetchedAt": "2026-12-28T16:32:17+09:00"
   },
   "tradingValue": {
     "tradeDate": "20261228",
