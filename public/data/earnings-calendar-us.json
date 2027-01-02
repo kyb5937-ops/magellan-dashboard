@@ -15,7 +15,7 @@
       "epsForecast": "$5.81",
       "epsActual": null,
       "epsPreviousYoY": "$4.63",
-      "revenueForecast": "$50.96B",
+      "revenueForecast": null,
       "revenueActual": null,
       "surprise": null
     },
@@ -31,7 +31,7 @@
       "epsForecast": "$1.85",
       "epsActual": null,
       "epsPreviousYoY": "$1.62",
-      "revenueForecast": "$22.34B",
+      "revenueForecast": null,
       "revenueActual": null,
       "surprise": null
     },
@@ -47,7 +47,7 @@
       "epsForecast": "$5.17",
       "epsActual": null,
       "epsPreviousYoY": "$3.14",
-      "revenueForecast": "$1710.43B",
+      "revenueForecast": null,
       "revenueActual": null,
       "surprise": null
     },
@@ -63,7 +63,7 @@
       "epsForecast": "$2.83",
       "epsActual": null,
       "epsPreviousYoY": "$2.68",
-      "revenueForecast": "$20.03B",
+      "revenueForecast": null,
       "revenueActual": null,
       "surprise": null
     },
@@ -79,7 +79,7 @@
       "epsForecast": "$2.23",
       "epsActual": null,
       "epsPreviousYoY": "$1.24",
-      "revenueForecast": "$22.61B",
+      "revenueForecast": null,
       "revenueActual": null,
       "surprise": null
     },
@@ -95,7 +95,7 @@
       "epsForecast": "$15.28",
       "epsActual": null,
       "epsPreviousYoY": "$13.16",
-      "revenueForecast": "$7.92B",
+      "revenueForecast": null,
       "revenueActual": null,
       "surprise": null
     },
@@ -111,7 +111,7 @@
       "epsForecast": "$1.08",
       "epsActual": null,
       "epsPreviousYoY": "$0.98",
-      "revenueForecast": "$30.09B",
+      "revenueForecast": null,
       "revenueActual": null,
       "surprise": null
     }
